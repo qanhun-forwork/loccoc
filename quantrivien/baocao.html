@@ -297,6 +297,7 @@ body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;opac
  <button id="n-luu" class="chinh" hidden>Chốt số liệu</button>
  <button id="n-chieu">Trình chiếu</button>
  <button id="n-in">In PDF</button>
+ <button id="n-xlsx" title="File số liệu nộp kèm (KPI_TongHop, TheoTuan, MinhChung, PhapLy, TuKiem, Link_UTM), cùng bộ số với slide">Xuất XLSX</button>
  <a href="./">Dashboard</a>
 </div>
 <div id="tt">Đang tải…</div>
@@ -305,6 +306,7 @@ body::after{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;opac
 <div id="xem" role="dialog" aria-label="Ảnh phóng to"><img alt=""></div>
 <div id="loi"><div><h1 style="font-size:28px">Cần đăng nhập quản trị</h1><p id="loi-nd">Mở trang quản trị, đăng nhập, rồi bấm "Báo cáo cuối kỳ" để vào đây.</p><p><a href="./">Đến trang quản trị</a></p></div></div>
 
+<script src="nop-bai.js?v=1"></script>
 <script>
 /* Cùng địa chỉ Apps Script với website và trang quản trị. Đổi một chỗ thì đổi cả ba. */
 var API="https://script.google.com/macros/s/AKfycbzc2ftUntEyk5PQMaHxldWdDqk0LdH39U8qiY_ZoMe3HiDYQ2vSo_1d4jHRHc7J6VLUCg/exec";
@@ -792,11 +794,15 @@ $("khung").addEventListener("click",function(e){var im=e.target.closest(".dt img
 $("n-chieu").onclick=function(){var r=document.documentElement;(r.requestFullscreen?r.requestFullscreen():Promise.resolve()).catch(function(){})};
 document.addEventListener("fullscreenchange",function(){document.body.classList.toggle("chieu",!!document.fullscreenElement);co()});
 $("n-in").onclick=function(){document.body.classList.add("in");
+ // tên file PDF mặc định khi "Lưu dưới dạng PDF" = tiêu đề trang
+ var ma="";try{ma=localStorage.getItem("lc_ma_nop")||""}catch(x){}TIEU_DE=document.title;document.title=(ma||"Lop05_Nhom03")+"_CuoiKy_BaoCao";
  // số đang lăn dở: trả về chữ thường đúng giá trị cuối trước khi in
  [].forEach.call(document.querySelectorAll(".dem"),function(e){e.classList.remove("quay","chay","nhay");e.textContent=(e.dataset.f==="pt"?ptTho:soTho)(+e.dataset.v)});
  BIEU.forEach(function(c){c.resize()});
  requestAnimationFrame(function(){requestAnimationFrame(function(){window.print()})})};
-addEventListener("afterprint",function(){document.body.classList.remove("in")});
+var TIEU_DE="";
+addEventListener("afterprint",function(){document.body.classList.remove("in");if(TIEU_DE)document.title=TIEU_DE});
+$("n-xlsx").onclick=xuatXlsx;
 /* tự cập nhật nền mỗi 10 giây (chỉ ở chế độ số trực tiếp; số đã chốt thì đứng yên để khớp PDF đã nộp) */
 var HEN=0,DUNG=false,DANG_TAI=false;
 function henLai(){clearTimeout(HEN);if(CHE==="song")HEN=setTimeout(lamMoi,10000)}
