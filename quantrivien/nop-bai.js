@@ -1,10 +1,11 @@
 /* Bộ tài liệu nộp cuối kỳ: file số liệu XLSX dựng từ đúng bộ số đang hiện trên slide (số đã chốt hoặc số trực tiếp),
    để PDF slide và file XLSX luôn khớp nhau. Dùng các biến của baocao.html: CHE, CHOT, SONG, KPI, MT6B, KH, TEN, LINK, NGUON, NHOM, BAT_DAU.
    Tên ảnh minh chứng (cột "Ảnh minh chứng") trùng với sheet MinhChung và thư mục <MA>_MinhChung. */
+// tỷ trọng đóng góp nhóm thống nhất (mặc định 100%)
+var TY_LE={"Dương Nguyễn Khánh Lam":.9};
 var XLSX_CDN="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
-function maNop(){var m="";try{m=localStorage.getItem("lc_ma_nop")||""}catch(x){}
- m=prompt("Mã lớp và nhóm để đặt tên file (theo đề: LopXX_NhomYY)",m||"Lop05_Nhom03");
- if(!m)return "";m=m.trim().replace(/\s+/g,"_");try{localStorage.setItem("lc_ma_nop",m)}catch(x){}return m}
+var MA_NOP="Lop09_NhomLocCoc";   // mã lớp + nhóm trong tên file nộp (Lớp 09, nhóm Lộc Cộc)
+function maNop(){return MA_NOP}
 function napXlsx(){return window.XLSX?Promise.resolve():new Promise(function(ok,loi){var s=document.createElement("script");s.src=XLSX_CDN;s.onload=ok;s.onerror=function(){loi(new Error("Không tải được thư viện XLSX"))};document.head.appendChild(s)})}
 function dmy(t){return t?t.slice(8,10)+"/"+t.slice(5,7)+"/"+t.slice(0,4):""}
 
@@ -109,7 +110,7 @@ function dungBang(S,MA){
   ["Dữ liệu cá nhân","Có sự đồng ý trước khi thu thập; công bố mục đích xử lý","Form có ô đồng ý bắt buộc + trang Chính sách bảo mật (thêm 08/11, tự phát hiện và khắc phục); dashboard quản trị yêu cầu đăng nhập, phân quyền, có nhật ký truy cập","Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15","Đã khắc phục (08/11)","PL01_Form_TruocSau0811_a, _b; PL02_ChinhSachBaoMat; PL06_NhatKyTruyCap","https://www.loccoc.com.vn/#/chinh-sach-bao-mat"],
   ["Nội dung AI","Gắn nhãn nội dung tạo bằng AI","Bật nhãn AI trên mọi bài dùng ảnh/video AI (ví dụ video quy trình làm guốc trên TikTok 16/10)","Luật Trí tuệ nhân tạo 134/2025/QH15","Đạt","PL05_NhanAI_TikTok",LINK.tt?"https://www."+LINK.tt:""],
   ["Bản quyền tài nguyên","Nhạc, font, ảnh có quyền sử dụng","Nhạc từ thư viện của nền tảng; font Plus Jakarta Sans (giấy phép OFL); ảnh sản phẩm tự chụp / tự tạo","Luật Sở hữu trí tuệ","Đạt","PL07_BanQuyen (tuỳ chọn)",""],
-  ["Minigame, bán hàng","Công bố thể lệ trước, kết quả sau; không thu tiền","Minigame #CanMoiOutfit dời sang khoảng 20/11; đơn hàng trên web chỉ thử nghiệm, không thu tiền","Luật Thương mại điện tử 122/2025/QH15","Nhóm cập nhật","PL08_Minigame_TheLe (nếu đã chạy)",""]]
+  ["Minigame, bán hàng","Công bố thể lệ trước, kết quả sau; không thu tiền","Không tổ chức minigame trong kỳ số liệu (minigame #CanMoiOutfit dời sau ngày chốt, sẽ công bố thể lệ trước khi chạy); đơn hàng trên web chỉ để thử nghiệm, email xác nhận ghi rõ không thu tiền, không giao hàng","Luật Thương mại điện tử 122/2025/QH15","Không phát sinh trong kỳ","PL04_Email_KhongThuTien",""]]
  .forEach(function(r,i){R.push([i+1].concat(r))});
  sheet("PhapLy",R,[5,22,36,60,40,20,46,40]);
 
@@ -127,13 +128,12 @@ function dungBang(S,MA){
   ["Link 4 nền tảng","Fanpage, Instagram, TikTok, landing page đang hoạt động","Nhóm kiểm","Xem sheet Link_UTM"],
   ["Dashboard","Link dashboard đo lường landing page + danh sách link UTM đã dùng","Đạt","Xem sheet Link_UTM"],
   ["Thời hạn","Nộp đủ 3 tài liệu chậm nhất 1 tiếng trước giờ thuyết trình","Nhóm kiểm",""]].forEach(function(r,i){R.push([i+1].concat(r))});
- R.push([]);R.push(["B. Đánh giá tỷ trọng đóng góp của từng thành viên (tổng = 100%)"]);
- R.push(["STT","Họ và tên","Vai trò / phụ trách","Công việc chính đã làm","Tỷ trọng đóng góp (%)","Tự đánh giá (thang 10)","Nhóm đánh giá (thang 10)","Ghi chú"]);
+ R.push([]);R.push(["B. Đánh giá tỷ trọng đóng góp của từng thành viên (100% = hoàn thành đầy đủ phần việc được giao)"]);
+ R.push(["STT","Họ và tên","Vai trò","Tỷ trọng đóng góp","Ghi chú"]);
  var bDau=R.length+1;
- NHOM.tv.forEach(function(t,i){R.push([i+1,t.replace(/\s*\(.*\)$/,""),/nhóm trưởng/.test(t)?"Nhóm trưởng":"","","","","",""])});
- R.push(["","Tổng","","",{f:"SUM(E"+bDau+":E"+(R.length)+")"},"","",""]);
- var wt=sheet("TuKiem",R,[5,28,40,50,20,20,22,30]);
- for(r=bDau;r<=R.length;r++){var a="E"+r;if(wt[a])wt[a].z="0%"}
+ NHOM.tv.forEach(function(t,i){var ten=t.replace(/\s*\(.*\)$/,"");R.push([i+1,ten,/nhóm trưởng/.test(t)?"Nhóm trưởng":"Thành viên",(TY_LE[ten]!=null?TY_LE[ten]:1),""])});
+ var wt=sheet("TuKiem",R,[5,28,40,22,50]);
+ for(r=bDau;r<=R.length;r++){var a="D"+r;if(wt[a])wt[a].z="0%"}
 
  /* 6. Link_UTM (tài liệu 3) */
  R=dau("LINK 4 NỀN TẢNG + DASHBOARD + UTM");
@@ -157,5 +157,5 @@ function dungBang(S,MA){
 
 function xuatXlsx(){var S=CHE==="chot"&&CHOT?CHOT.du:SONG;if(!S){alert("Chưa tải xong số liệu.");return}
  if(CHE!=="chot"&&!confirm("Đang xem số trực tiếp (chưa chốt). Đề yêu cầu XLSX khớp với PDF đã nộp: nên bấm “Số đã chốt” rồi xuất. Vẫn xuất số trực tiếp?"))return;
- var MA=maNop();if(!MA)return;var b=$("n-xlsx");b.disabled=true;b.textContent="Đang tạo…";
+ var MA=maNop();var b=$("n-xlsx");b.disabled=true;b.textContent="Đang tạo…";
  napXlsx().then(function(){XLSX.writeFile(dungBang(S,MA),MA+"_CuoiKy_SoLieu.xlsx")}).catch(baoLoi).finally(function(){b.disabled=false;b.textContent="Xuất XLSX"})}

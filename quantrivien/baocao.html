@@ -795,7 +795,7 @@ $("n-chieu").onclick=function(){var r=document.documentElement;(r.requestFullscr
 document.addEventListener("fullscreenchange",function(){document.body.classList.toggle("chieu",!!document.fullscreenElement);co()});
 $("n-in").onclick=function(){document.body.classList.add("in");
  // tên file PDF mặc định khi "Lưu dưới dạng PDF" = tiêu đề trang
- var ma="";try{ma=localStorage.getItem("lc_ma_nop")||""}catch(x){}TIEU_DE=document.title;document.title=(ma||"Lop05_Nhom03")+"_CuoiKy_BaoCao";
+ TIEU_DE=document.title;document.title=MA_NOP+"_CuoiKy_BaoCao";
  // số đang lăn dở: trả về chữ thường đúng giá trị cuối trước khi in
  [].forEach.call(document.querySelectorAll(".dem"),function(e){e.classList.remove("quay","chay","nhay");e.textContent=(e.dataset.f==="pt"?ptTho:soTho)(+e.dataset.v)});
  BIEU.forEach(function(c){c.resize()});
