@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nail Tip — Bộ Nail Tip thiết kế sẵn | Just.hi nail</title>
+  <meta name="description" content="Bộ Nail Tip thủ công 10 móng theo phong cách Japanese Nuance, Korean Inspo, Minimalist. Chọn size, dáng và độ dài theo ý bạn.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="tip">
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <div class="crumbs"><a href="index.html">Trang chủ</a><span>/</span>Nail Tip</div>
+      <span class="eyebrow">Nail Tip Sets</span>
+      <h1 data-i18n="page.tip">Bộ Nail Tip thiết kế sẵn</h1>
+      <p>Mỗi bộ gồm 10 móng được vẽ và đắp thủ công tại atelier Just.hi. Chọn size, dáng móng và độ dài phù hợp — chúng mình sẽ hoàn thiện riêng cho bạn.</p>
+      <div class="chips" id="collectionChips" style="justify-content:center;margin-top:28px"></div>
+    </div>
+  </section>
+
+  <section class="section-sm" style="padding-top:20px">
+    <div class="container shop-layout">
+      <aside class="filters" id="filters">
+        <div class="row-between filters-head"><h3 style="margin:0">Bộ lọc</h3><button class="icon-btn" id="closeFilters" aria-label="Đóng"></button></div>
+        <div class="filter-group"><h5>Bộ sưu tập</h5><div id="fCollection"></div></div>
+        <div class="filter-group"><h5>Phong cách</h5><div id="fStyle"></div></div>
+        <div class="filter-group"><h5>Màu sắc</h5><div class="swatches" id="fColor"></div></div>
+        <div class="filter-group"><h5>Dáng móng</h5><div id="fShape"></div></div>
+        <div class="filter-group"><h5>Độ dài</h5><div id="fLength"></div></div>
+        <div class="filter-group"><h5>Mức giá</h5>
+          <div class="range-row"><input type="number" id="fMin" placeholder="Từ" step="10000" min="0"><span>–</span><input type="number" id="fMax" placeholder="Đến" step="10000" min="0"></div>
+        </div>
+        <div class="filter-group"><h5>Nổi bật</h5>
+          <label class="chk"><input type="checkbox" id="fNew"> Sản phẩm mới</label>
+          <label class="chk"><input type="checkbox" id="fBest"> Bán chạy</label>
+          <label class="chk"><input type="checkbox" id="fStock"> Chỉ hiện còn hàng</label>
+        </div>
+        <button class="btn btn-outline btn-block" id="resetFilters" style="margin-top:20px">Xoá bộ lọc</button>
+      </aside>
+
+      <div>
+        <div class="shop-bar">
+          <div style="display:flex;gap:14px;align-items:center">
+            <button class="btn btn-outline filter-toggle" id="openFilters">Bộ lọc</button>
+            <span class="muted small" id="resultCount"></span>
+          </div>
+          <select id="sort" aria-label="Sắp xếp">
+            <option value="featured">Nổi bật</option>
+            <option value="new">Mới nhất</option>
+            <option value="price-asc">Giá: thấp → cao</option>
+            <option value="price-desc">Giá: cao → thấp</option>
+            <option value="name">Tên A → Z</option>
+          </select>
+        </div>
+        <div class="chips" id="activeChips" style="margin-bottom:24px"></div>
+        <div class="p-grid cols-3" id="grid"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper" id="size-guide">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Size Guide</span><h2>Hướng dẫn chọn size</h2></div>
+        <a href="product.html?id=sizing-kit" class="btn btn-outline">Đặt Sizing Kit — 50.000đ</a></div>
+      <div id="sizeGuide"></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const PER_PAGE = 12;
+  const state = { collection: [], style: [], color: [], shape: [], length: [], min: "", max: "", isNew: false, best: false, stock: false, sort: "featured", page: 1 };
+  const pre = qp("collection"); if (pre) state.collection = [pre];
+  const preStyle = qp("style"); if (preStyle) state.style = [preStyle];
+
+  const checks = (id, list, key) => $(id).innerHTML = list.map(([v, l]) => `<label class="chk"><input type="checkbox" data-k="${key}" value="${v}" ${state[key].includes(v) ? "checked" : ""}> ${l}</label>`).join("");
+  checks("#fCollection", COLLECTIONS.map((c) => [c.id, c.name]), "collection");
+  checks("#fStyle", FILTERS.style, "style");
+  checks("#fShape", FILTERS.shape, "shape");
+  checks("#fLength", FILTERS.length, "length");
+  $("#fColor").innerHTML = FILTERS.color.map(([v, l, hex]) => `<label class="swatch" title="${l}" style="background:${hex}"><input type="checkbox" data-k="color" value="${v}" aria-label="${l}"></label>`).join("");
+  $("#sizeGuide").innerHTML = sizeGuideHTML();
+  $("#closeFilters").innerHTML = IC.close;
+
+  const chipsTop = () => $("#collectionChips").innerHTML =
+    `<button class="chip ${!state.collection.length ? "active" : ""}" data-c="">Tất cả</button>` +
+    COLLECTIONS.map((c) => `<button class="chip ${state.collection.length === 1 && state.collection[0] === c.id ? "active" : ""}" data-c="${c.id}">${c.name}</button>`).join("");
+
+  function filtered() {
+    let list = PRODUCTS.filter((p) => !p.accessory);
+    if (state.collection.length) list = list.filter((p) => state.collection.includes(p.collection));
+    if (state.style.length) list = list.filter((p) => p.style.some((s) => state.style.includes(s)));
+    if (state.color.length) list = list.filter((p) => p.color.some((c) => state.color.includes(c)));
+    if (state.shape.length) list = list.filter((p) => state.shape.includes(p.shape));
+    if (state.length.length) list = list.filter((p) => state.length.includes(p.length));
+    if (state.min !== "") list = list.filter((p) => p.price >= +state.min);
+    if (state.max !== "") list = list.filter((p) => p.price <= +state.max);
+    if (state.isNew) list = list.filter((p) => p.status === "new");
+    if (state.best) list = list.filter((p) => p.status === "best" || p.featured);
+    if (state.stock) list = list.filter((p) => p.status !== "soldout");
+    const s = state.sort;
+    if (s === "price-asc") list.sort((a, b) => a.price - b.price);
+    if (s === "price-desc") list.sort((a, b) => b.price - a.price);
+    if (s === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+    if (s === "new") list.sort((a, b) => (b.status === "new") - (a.status === "new"));
+    if (s === "featured") list.sort((a, b) => (b.featured - a.featured) || (b.status === "best") - (a.status === "best"));
+    return list;
+  }
+
+  function render() {
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    state.page = Math.min(state.page, pages);
+    const slice = list.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
+    $("#grid").innerHTML = slice.length ? slice.map(productCard).join("") :
+      `<div class="empty" style="grid-column:1/-1"><p>Không có sản phẩm phù hợp với bộ lọc.</p><button class="btn btn-outline" onclick="document.getElementById('resetFilters').click()">Xoá bộ lọc</button></div>`;
+    $("#resultCount").textContent = `${list.length} sản phẩm`;
+    $("#pager").innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="${i + 1 === state.page ? "active" : ""}" data-p="${i + 1}">${i + 1}</button>`).join("") : "";
+    $$("#pager button").forEach((b) => (b.onclick = () => { state.page = +b.dataset.p; render(); scrollTo({ top: $(".shop-layout").offsetTop - 90, behavior: "smooth" }); }));
+    // active chips
+    const labels = [];
+    ["collection", "style", "color", "shape", "length"].forEach((k) => state[k].forEach((v) => {
+      const src = k === "collection" ? COLLECTIONS.map((c) => [c.id, c.name]) : FILTERS[k];
+      labels.push([k, v, (src.find((x) => x[0] === v) || [, v])[1]]);
+    }));
+    $("#activeChips").innerHTML = labels.map(([k, v, l]) => `<button class="chip" data-rm="${k}|${v}">${l} ✕</button>`).join("");
+    $$("[data-rm]").forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.rm.split("|"); state[k] = state[k].filter((x) => x !== v); syncInputs(); render(); }));
+    chipsTop();
+    $$("#collectionChips .chip").forEach((b) => (b.onclick = () => { state.collection = b.dataset.c ? [b.dataset.c] : []; state.page = 1; syncInputs(); render(); }));
+    bindWishButtons($("#grid")); refreshReveal();
+  }
+  function syncInputs() { $$("[data-k]").forEach((i) => (i.checked = state[i.dataset.k].includes(i.value))); }
+
+  $$("[data-k]").forEach((i) => i.addEventListener("change", () => {
+    const k = i.dataset.k; state[k] = i.checked ? [...state[k], i.value] : state[k].filter((x) => x !== i.value); state.page = 1; render();
+  }));
+  $("#fMin").oninput = (e) => { state.min = e.target.value; render(); };
+  $("#fMax").oninput = (e) => { state.max = e.target.value; render(); };
+  $("#fNew").onchange = (e) => { state.isNew = e.target.checked; render(); };
+  $("#fBest").onchange = (e) => { state.best = e.target.checked; render(); };
+  $("#fStock").onchange = (e) => { state.stock = e.target.checked; render(); };
+  $("#sort").onchange = (e) => { state.sort = e.target.value; render(); };
+  $("#resetFilters").onclick = () => {
+    Object.assign(state, { collection: [], style: [], color: [], shape: [], length: [], min: "", max: "", isNew: false, best: false, stock: false, page: 1 });
+    $("#fMin").value = $("#fMax").value = ""; ["#fNew", "#fBest", "#fStock"].forEach((s) => ($(s).checked = false)); syncInputs(); render();
+  };
+  $("#openFilters").onclick = () => { $("#filters").classList.add("open"); $("#backdrop").classList.add("open"); };
+  $("#closeFilters").onclick = () => { $("#filters").classList.remove("open"); $("#backdrop").classList.remove("open"); };
+  $("#backdrop").addEventListener("click", () => $("#filters").classList.remove("open"));
+  render();
+});
+</script>
+</body>
+</html>

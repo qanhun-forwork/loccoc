@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Danh sách yêu thích | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="wishlist">
+<main>
+  <section class="page-hero"><div class="container"><span class="eyebrow">Wishlist</span><h1>Danh sách yêu thích</h1><p>Lưu lại những mẫu bạn thương để xem lại và mua sau.</p></div></section>
+  <section class="section-sm" style="padding-top:0"><div class="container"><div class="p-grid" id="grid"></div></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  function render() {
+    const list = Wish.ids().map(findProduct).filter(Boolean);
+    $("#grid").innerHTML = list.length ? list.map((p) => productCard(p).replace('</article>', `<button class="btn btn-outline btn-block" style="margin-top:12px" data-add="${p.id}" ${p.status === "soldout" ? "disabled" : ""}>${p.status === "soldout" ? "Hết hàng" : "Thêm vào giỏ"}</button></article>`)).join("")
+      : `<div class="empty" style="grid-column:1/-1"><p style="font:400 26px var(--serif)">Chưa có sản phẩm yêu thích.</p><p class="muted">Bấm biểu tượng ♡ trên sản phẩm để lưu lại.</p><a class="btn btn-dark" href="nail-tip.html">Khám phá Nail Tip</a></div>`;
+    $$("[data-wish]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); Wish.toggle(b.dataset.wish); render(); }));
+    $$("[data-add]").forEach((b) => (b.onclick = () => { const p = findProduct(b.dataset.add); Cart.add({ id: p.id, qty: 1, size: p.accessory ? null : "S", shape: p.shape, length: p.length }); toast(`Đã thêm ${p.name} (size S) — chỉnh size tại trang sản phẩm nếu cần`); openCart(); }));
+    refreshReveal();
+  }
+  render();
+});
+</script>
+</body>
+</html>

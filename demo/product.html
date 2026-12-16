@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sản phẩm | Just.hi nail</title>
+  <meta name="description" content="Chi tiết bộ Nail Tip thủ công Just.hi nail.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="tip">
+<main>
+  <section class="section-sm">
+    <div class="container">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="pd" id="pd"></div>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">You may also love</span><h2>Có thể bạn sẽ thích</h2></div>
+        <a href="nail-tip.html" class="link-arrow">Xem tất cả <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="p-grid" id="related"></div>
+    </div>
+  </section>
+
+  <section class="section" id="relArticles" hidden>
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Journal</span><h2>Đọc thêm</h2></div></div>
+      <div class="j-grid" id="articles"></div>
+    </div>
+  </section>
+
+  <div class="modal" id="sizeModal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="icon-btn modal-close" data-close-modal aria-label="Đóng"></button>
+      <span class="eyebrow">Size Guide</span><h2>Hướng dẫn chọn size</h2>
+      <div id="sizeGuide"></div>
+    </div>
+  </div>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const p = findProduct(qp("id")) || PRODUCTS[0];
+  document.title = `${p.name} — ${p.sku} | Just.hi nail`;
+  const col = COLLECTIONS.find((c) => c.id === p.collection);
+  const soldout = p.status === "soldout";
+  const sel = { size: p.accessory ? null : "S", shape: p.shape, length: p.length, qty: 1 };
+
+  $("#crumbs").innerHTML = `<a href="index.html">Trang chủ</a><span>/</span><a href="nail-tip.html">Nail Tip</a>${col ? `<span>/</span><a href="nail-tip.html?collection=${col.id}">${col.name}</a>` : ""}<span>/</span>${p.name}`;
+
+  const optBtns = (list, key, icon) => list.map(([v, l]) => `<button type="button" data-opt="${key}" data-v="${v}" class="${sel[key] === v ? "active" : ""}">${icon ? shapeSVG(v) : ""}${l}</button>`).join("");
+  const fingers = ["Cái", "Trỏ", "Giữa", "Áp út", "Út"];
+
+  $("#pd").innerHTML = `
+    <div class="pd-gallery">
+      <div class="pd-thumbs">${p.images.map((src, i) => `<button class="${i ? "" : "active"}" data-img="${src}" aria-label="Ảnh ${i + 1}"><img src="${src}" alt=""></button>`).join("")}</div>
+      <div class="pd-main" id="pdMain"><img src="${p.images[0]}" alt="${esc(p.name)}"></div>
+    </div>
+    <div class="pd-info">
+      <span class="eyebrow">${col ? `${col.name} · ${col.en}` : "Accessory"}</span>
+      <h1>${esc(p.name)}</h1>
+      <div class="pd-price">${fmt(p.price)}</div>
+      <div class="pd-meta">
+        <span>Mã: ${p.sku}</span>
+        <span class="stock ${soldout ? "out" : ""}">${soldout ? "Hết hàng" : p.status === "new" ? "Mới · Còn hàng" : "Còn hàng"}</span>
+        <span>Thời gian chuẩn bị: ${p.leadTime}</span>
+      </div>
+      <p style="color:var(--ink-soft)">${esc(p.desc)}</p>
+      ${p.demo ? `<p class="muted small"><i>* Ảnh minh hoạ demo (Unsplash) — sẽ thay bằng ảnh thật của Just.hi.</i></p>` : ""}
+
+      ${p.accessory ? "" : `
+      <div class="opt"><div class="opt-label"><span>Size · <span id="sizeLbl">${sel.size}</span></span><button type="button" id="openSize">Bảng size & cách đo</button></div>
+        <div class="opt-btns">${optBtns([["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["custom", "Custom Size"]], "size")}</div>
+        <div class="custom-sizes" id="customSizes">
+          ${["Trái", "Phải"].map((h) => fingers.map((f) => `<label>${h} · ${f}<input type="number" min="5" max="22" step="0.5" placeholder="mm" data-cs></label>`).join("")).join("")}
+        </div>
+      </div>
+      <div class="opt"><div class="opt-label"><span>Dáng móng · <span id="shapeLbl">${cap(sel.shape)}</span></span></div>
+        <div class="opt-btns">${optBtns(FILTERS.shape, "shape", true)}</div></div>
+      <div class="opt"><div class="opt-label"><span>Độ dài · <span id="lengthLbl">${cap(sel.length)}</span></span></div>
+        <div class="opt-btns">${optBtns(FILTERS.length, "length")}</div></div>
+      <div class="opt"><div class="opt-label"><span>Loại bộ móng</span></div>
+        <div class="opt-btns"><button type="button" class="active">Bộ ${p.nails} móng</button></div></div>
+      <div class="field"><label for="note">Ghi chú</label><textarea id="note" rows="2" placeholder="Yêu cầu riêng về màu sắc, thiết kế, kích thước…"></textarea></div>`}
+
+      <div class="pd-actions">
+        <div class="qty"><button type="button" id="qMinus" aria-label="Giảm">${IC.minus}</button><span id="qVal">1</span><button type="button" id="qPlus" aria-label="Tăng">${IC.plus}</button></div>
+        <button class="btn btn-outline" id="addCart" ${soldout ? "disabled" : ""}>${soldout ? "Hết hàng" : "Thêm vào giỏ"}</button>
+        ${soldout ? `<button class="btn btn-dark btn-buy" id="notify">Báo cho tôi khi có hàng</button>` : `<button class="btn btn-dark btn-buy" id="buyNow">Mua ngay</button>`}
+      </div>
+      <button class="link-btn small" id="wishToggle" style="margin-top:16px">${Wish.has(p.id) ? "♥ Đã lưu vào yêu thích" : "♡ Thêm vào danh sách yêu thích"}</button>
+
+      <div class="accordion">
+        <details class="acc-item" open><summary>Thông tin sản phẩm</summary><div class="acc-body">
+          <table class="spec">
+            <tr><td>Mã sản phẩm</td><td>${p.sku}</td></tr>
+            ${col ? `<tr><td>Bộ sưu tập</td><td>${col.name} (${col.en})</td></tr>` : ""}
+            ${p.style.length ? `<tr><td>Phong cách</td><td>${p.style.map((s) => FILTERS.style.find((x) => x[0] === s)[1]).join(", ")}</td></tr>` : ""}
+            <tr><td>Chất liệu</td><td>${esc(p.material)}</td></tr>
+            ${p.shape ? `<tr><td>Dáng móng (mẫu)</td><td>${cap(p.shape)}</td></tr>` : ""}
+            ${p.length ? `<tr><td>Độ dài (mẫu)</td><td>${cap(p.length)}</td></tr>` : ""}
+            <tr><td>Số lượng móng</td><td>${p.nails} móng</td></tr>
+            <tr><td>Thời gian chuẩn bị</td><td>${p.leadTime}</td></tr>
+            <tr><td>Tình trạng</td><td>${STATUS_LABEL[p.status]}</td></tr>
+          </table></div></details>
+        <details class="acc-item"><summary>Trong hộp có gì</summary><div class="acc-body">Bộ ${p.nails} móng · keo dán · sticker gel · dũa mini · que đẩy da · cồn lau · thiệp hướng dẫn. Đóng hộp quà Just.hi.</div></details>
+        <details class="acc-item"><summary>Cách sử dụng & bảo quản</summary><div class="acc-body">Dùng keo: bền 2–3 tuần. Dùng sticker: 1–5 ngày, dễ tháo. Có thể tái sử dụng 3–5 lần nếu tháo đúng cách. <a class="link-btn" href="article.html?id=apply-remove-tips">Xem hướng dẫn chi tiết</a></div></details>
+        <details class="acc-item"><summary>Thanh toán & vận chuyển</summary><div class="acc-body">Thanh toán trước 100% qua chuyển khoản. Đơn hàng được xác nhận qua Instagram @${STORE.igHandle}. Nội thành 30.000đ · Toàn quốc 40.000đ · Miễn phí từ ${fmt(FREE_SHIP_FROM)}. Quốc tế: báo phí riêng.</div></details>
+      </div>
+    </div>`;
+
+  // Gallery + zoom
+  const main = $("#pdMain"), mainImg = $("#pdMain img");
+  $$(".pd-thumbs button").forEach((b) => (b.onclick = () => { $$(".pd-thumbs button").forEach((x) => x.classList.remove("active")); b.classList.add("active"); mainImg.src = b.dataset.img; }));
+  main.addEventListener("mousemove", (e) => { const r = main.getBoundingClientRect(); mainImg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`; });
+  main.addEventListener("mouseenter", () => main.classList.add("zoom"));
+  main.addEventListener("mouseleave", () => main.classList.remove("zoom"));
+
+  // Options
+  $$("[data-opt]").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.opt; sel[k] = b.dataset.v;
+    $$(`[data-opt="${k}"]`).forEach((x) => x.classList.toggle("active", x === b));
+    const lbl = $(`#${k}Lbl`); if (lbl) lbl.textContent = k === "size" ? (sel.size === "custom" ? "Custom" : sel.size) : cap(sel[k]);
+    if (k === "size") $("#customSizes").classList.toggle("show", sel.size === "custom");
+  }));
+  const setQty = (n) => { sel.qty = Math.max(1, n); $("#qVal").textContent = sel.qty; };
+  $("#qMinus").onclick = () => setQty(sel.qty - 1);
+  $("#qPlus").onclick = () => setQty(sel.qty + 1);
+
+  function collect() {
+    const item = { id: p.id, qty: sel.qty, size: sel.size, shape: sel.shape, length: sel.length, note: ($("#note") || {}).value || "" };
+    if (sel.size === "custom") {
+      const vals = $$("[data-cs]").map((i) => i.value.trim());
+      if (vals.some((v) => !v)) { toast("Vui lòng nhập đủ số đo 10 móng (mm) hoặc chọn size có sẵn"); return null; }
+      item.customSizes = "T: " + vals.slice(0, 5).join("/") + " · P: " + vals.slice(5).join("/");
+      item.size = "Custom";
+    }
+    return item;
+  }
+  $("#addCart").onclick = () => { const it = collect(); if (!it) return; Cart.add(it); toast(`Đã thêm <b>${esc(p.name)}</b> vào giỏ hàng`); openCart(); };
+  if ($("#buyNow")) $("#buyNow").onclick = () => { const it = collect(); if (!it) return; Cart.add(it); location.href = "checkout.html"; };
+  if ($("#notify")) $("#notify").onclick = () => toast("Just.hi sẽ nhắn bạn qua Instagram khi mẫu này có hàng trở lại ♡");
+  $("#wishToggle").onclick = (e) => { const on = Wish.toggle(p.id); e.target.textContent = on ? "♥ Đã lưu vào yêu thích" : "♡ Thêm vào danh sách yêu thích"; };
+
+  // Size modal
+  const modal = $("#sizeModal");
+  $("#sizeGuide").innerHTML = sizeGuideHTML();
+  $("[data-close-modal]").innerHTML = IC.close;
+  if ($("#openSize")) $("#openSize").onclick = () => modal.classList.add("open");
+  modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest("[data-close-modal]")) modal.classList.remove("open"); });
+
+  // Related
+  const rel = PRODUCTS.filter((x) => x.id !== p.id && !x.accessory).sort((a, b) => (b.collection === p.collection) - (a.collection === p.collection)).slice(0, 4);
+  $("#related").innerHTML = rel.map(productCard).join("");
+  const arts = ARTICLES.filter((a) => a.related.includes(p.id)).slice(0, 3);
+  if (arts.length) {
+    $("#relArticles").hidden = false;
+    $("#articles").innerHTML = arts.map((a) => `<a class="j-card" href="article.html?id=${a.id}"><div class="j-img"><img src="${a.img}" alt="" loading="lazy"></div><span class="j-cat">${BLOG_CATEGORIES.find((c) => c.id === a.cat).name}</span><h3>${a.title}</h3><p>${a.excerpt}</p></a>`).join("");
+  }
+  bindWishButtons(); refreshReveal();
+});
+</script>
+</body>
+</html>

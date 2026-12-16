@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liên hệ & FAQ | Just.hi nail</title>
+  <meta name="description" content="Liên hệ Just.hi nail — địa chỉ studio, giờ mở cửa, mạng xã hội và câu hỏi thường gặp về đặt lịch, Nail Tip, Custom Nail và đơn hàng.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Contact</span>
+      <h1 data-i18n="page.contact">Liên hệ & Câu hỏi thường gặp</h1>
+      <p>Just.hi luôn sẵn lòng lắng nghe — nhắn cho chúng mình bất cứ lúc nào.</p>
+    </div>
+  </section>
+
+  <section class="section-sm" style="padding-top:0">
+    <div class="container contact-grid">
+      <div>
+        <ul class="info-list" id="info"></ul>
+        <div class="map-box" id="map"></div>
+      </div>
+      <div class="card">
+        <h3>Gửi lời nhắn</h3>
+        <p class="muted small">Just.hi sẽ phản hồi trong vòng 24 giờ.</p>
+        <form id="contactForm" class="form-grid" novalidate>
+          <div class="field"><label for="cName">Họ và tên *</label><input id="cName" required></div>
+          <div class="field"><label for="cPhone">Số điện thoại</label><input id="cPhone" type="tel"></div>
+          <div class="field full"><label for="cEmail">Email *</label><input id="cEmail" type="email" required></div>
+          <div class="field full"><label for="cTopic">Chủ đề</label>
+            <select id="cTopic"><option>Đặt lịch Studio</option><option>Nail Tip / Đơn hàng</option><option>Custom Nail</option><option>Học viện</option><option>Hợp tác</option><option>Khác</option></select></div>
+          <div class="field full"><label for="cMsg">Nội dung *</label><textarea id="cMsg" rows="5" required></textarea></div>
+          <div class="full"><button class="btn btn-dark">Gửi lời nhắn</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper" id="faq" style="scroll-margin-top:80px">
+    <div class="container narrow">
+      <div class="center" style="margin-bottom:36px"><span class="eyebrow">FAQ</span><h2>Câu hỏi thường gặp</h2></div>
+      <div class="faq-tabs chips" id="faqTabs"></div>
+      <div id="faqList"></div>
+      <p class="center muted" style="margin-top:40px">Chưa tìm thấy câu trả lời? <a class="link-btn" href="https://ig.me/m/just.hinail" target="_blank" rel="noopener">Nhắn Instagram @just.hinail</a></p>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const s = STORE.social;
+  $("#info").innerHTML = `
+    <li><span>Studio</span><span>${esc(STORE.address)}</span></li>
+    <li><span>Điện thoại</span><span><a href="tel:+${STORE.phoneRaw}">${STORE.phone}</a> · <a href="${s.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></span></li>
+    <li><span>Email</span><span><a href="mailto:${STORE.email}">${STORE.email}</a></span></li>
+    <li><span>Giờ mở cửa</span><span>${STORE.hours.map((h) => `${h[0]}: <b>${h[1]}</b>`).join("<br>")}</span></li>
+    <li><span>Mạng xã hội</span><span><a href="${s.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${s.facebook}" target="_blank" rel="noopener">Facebook</a> · <a href="${s.tiktok}" target="_blank" rel="noopener">TikTok</a> · <a href="${s.threads}" target="_blank" rel="noopener">Threads</a> · <a href="${s.pinterest}" target="_blank" rel="noopener">Pinterest</a></span></li>`;
+  // Google Maps: thay src khi có địa chỉ thật
+  $("#map").innerHTML = `<div>${IC.pin}<p style="margin:0"><b>Google Maps</b><br><span class="small">Bản đồ sẽ hiển thị khi có địa chỉ Studio chính thức</span></p></div>`;
+
+  $("#contactForm").onsubmit = (e) => {
+    e.preventDefault();
+    if (!$("#cName").value.trim() || !/^\S+@\S+\.\S+$/.test($("#cEmail").value) || !$("#cMsg").value.trim()) return toast("Vui lòng điền đủ họ tên, email hợp lệ và nội dung");
+    DB.set("messages", [...DB.get("messages", []), { name: $("#cName").value, email: $("#cEmail").value, phone: $("#cPhone").value, topic: $("#cTopic").value, msg: $("#cMsg").value, at: new Date().toISOString() }]);
+    e.target.reset(); toast("Cảm ơn bạn! Just.hi đã nhận được lời nhắn ♡");
+  };
+
+  let cur = 0;
+  function render() {
+    $("#faqTabs").innerHTML = FAQ.map((g, i) => `<button class="chip ${i === cur ? "active" : ""}" data-i="${i}">${g.group}</button>`).join("");
+    $$("#faqTabs .chip").forEach((b) => (b.onclick = () => { cur = +b.dataset.i; render(); }));
+    $("#faqList").innerHTML = `<div class="accordion">${FAQ[cur].items.map(([q, a], i) => `<details class="acc-item" ${i ? "" : "open"}><summary style="text-transform:none;letter-spacing:0;font:400 21px var(--serif)">${q}</summary><div class="acc-body">${a}</div></details>`).join("")}</div>`;
+  }
+  render();
+});
+</script>
+</body>
+</html>

@@ -153,6 +153,14 @@ Lộc Cộc tại loccoc.com.vn. Không phục vụ mục đích thương mại:
   · TikTok https://www.tiktok.com/@loccoc.com.vn (biến `var LINKS` ở trang Liên hệ + footer).
 - Đã bỏ TikTok Shop và Threads khỏi toàn trang. Zalo chưa có link, đang trỏ về `#/lien-he`.
 
+## Thư mục demo/ (không thuộc Lộc Cộc)
+
+- `demo/` = bản demo website Just.hi nail (tiệm nail, dự án khác), chạy tại https://loccoc.com.vn/demo/.
+  Nguồn gốc ở repo `qanhun-forwork/justhinail`: sửa ở đó rồi chép lại `*.html` + `assets/` vào đây.
+- Mọi trang có `<meta name="robots" content="noindex, nofollow">`; `demo/index.html` có đoạn script đầu `<head>`
+  thêm dấu `/` khi mở `/demo` (thiếu `/` thì đường dẫn tương đối `assets/...` trỏ nhầm về gốc).
+- Dữ liệu demo lưu localStorage của trình duyệt, không gửi về Google Sheet của Lộc Cộc.
+
 ## Xem trước trên máy
 
 - macOS: trong thư mục repo chạy `python3 -m http.server 8765` rồi mở http://localhost:8765

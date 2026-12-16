@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt lịch — Booking | Just.hi nail</title>
+  <meta name="description" content="Đặt lịch làm móng tại Just.hi Studio: chọn dịch vụ, mẫu tham khảo, ngày giờ còn trống.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="studio">
+<main>
+  <section class="page-hero" style="padding-bottom:24px">
+    <div class="container">
+      <div class="crumbs"><a href="index.html">Trang chủ</a><span>/</span><a href="studio.html">Nail Studio</a><span>/</span>Booking</div>
+      <span class="eyebrow">Booking</span>
+      <h1>Đặt lịch tại Studio</h1>
+      <p>Chỉ 5 bước — Just.hi sẽ liên hệ xác nhận trong vòng 2 giờ làm việc.</p>
+    </div>
+  </section>
+
+  <section class="section-sm" style="padding-top:16px">
+    <div class="container" id="wizardRoot">
+      <ol class="progress"></ol>
+      <div class="wizard">
+        <div>
+          <!-- 1 -->
+          <div class="wz-panel">
+            <h2>Chọn dịch vụ</h2>
+            <div class="svc-pick" id="svcPick"></div>
+            <div class="wz-nav"><a href="studio.html#menu" class="btn btn-outline">Xem bảng giá</a><button class="btn btn-dark" data-next="0">Tiếp tục</button></div>
+          </div>
+          <!-- 2 -->
+          <div class="wz-panel">
+            <h2>Mẫu nail tham khảo</h2>
+            <p class="muted">Chọn một vài mẫu có sẵn của Just.hi, hoặc tải ảnh mẫu bạn yêu thích. Bước này không bắt buộc.</p>
+            <h5 class="eyebrow" style="margin-top:20px">Mẫu của Just.hi</h5>
+            <div class="ref-grid" id="refGrid"></div>
+            <h5 class="eyebrow" style="margin-top:32px">Ảnh của bạn</h5>
+            <div id="uploader"></div>
+            <div class="field" style="margin-top:22px"><label for="designNote">Ghi chú yêu cầu riêng</label><textarea id="designNote" rows="3" placeholder="VD: muốn tông nude, thêm 2 ngón charm nơ, móng ngắn…"></textarea></div>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Quay lại</button><button class="btn btn-dark" data-next="1">Tiếp tục</button></div>
+          </div>
+          <!-- 3 -->
+          <div class="wz-panel">
+            <h2>Chọn ngày & giờ</h2>
+            <div class="date-time"><div id="calendar"></div><div id="slots"></div></div>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Quay lại</button><button class="btn btn-dark" data-next="2">Tiếp tục</button></div>
+          </div>
+          <!-- 4 -->
+          <div class="wz-panel">
+            <h2>Thông tin của bạn</h2>
+            <form id="infoForm" class="form-grid" novalidate>
+              <div class="field"><label for="name">Họ và tên *</label><input id="name" required autocomplete="name"></div>
+              <div class="field"><label for="phone">Số điện thoại *</label><input id="phone" required type="tel" autocomplete="tel" placeholder="09xx xxx xxx"></div>
+              <div class="field full"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="để nhận email xác nhận"></div>
+              <div class="field full"><label for="contactVia">Liên hệ xác nhận qua</label>
+                <select id="contactVia"><option>Instagram</option><option>WhatsApp / Zalo</option><option>Email</option><option>Điện thoại</option></select></div>
+              <div class="field full"><label for="note">Ghi chú bổ sung</label><textarea id="note" rows="3" placeholder="VD: cần tháo gel cũ, đi cùng bạn…"></textarea></div>
+            </form>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Quay lại</button><button class="btn btn-dark" data-next="3">Xem lại</button></div>
+          </div>
+          <!-- 5 -->
+          <div class="wz-panel">
+            <h2>Xác nhận đặt lịch</h2>
+            <table class="review-table" id="review"></table>
+            <label class="chk" style="margin-top:18px"><input type="checkbox" id="agree"> Tôi đồng ý với <a class="link-btn" href="contact.html#faq" target="_blank">chính sách đổi / huỷ lịch</a>.</label>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Quay lại</button><button class="btn btn-dark" id="submit">Gửi yêu cầu đặt lịch</button></div>
+          </div>
+          <!-- done -->
+          <div class="wz-panel" id="donePanel"></div>
+        </div>
+        <aside class="summary-card" id="summary"></aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/booking.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = DB.get("user", null);
+  const st = { service: qp("service") || null, refs: [], uploads: [], date: null, time: null };
+  if (st.service === "custom-design") st.service = "custom-design";
+
+  // Step 1: services
+  $("#svcPick").innerHTML = SERVICE_GROUPS.map((g) => `
+    <div class="svc-pick-group"><h5>${g.name} · ${g.vi}</h5>
+      ${g.items.map((s) => `<label class="radio-card"><input type="radio" name="svc" value="${s.id}" ${st.service === s.id ? "checked" : ""}>
+        <span><b>${s.name}</b><small>${s.vi} · ${s.duration} phút — ${s.desc}</small></span><span class="rc-price">${priceLabel(s)}</span></label>`).join("")}
+    </div>`).join("");
+  $$("[name=svc]").forEach((r) => (r.onchange = () => { st.service = r.value; summary(); }));
+
+  // Step 2: refs
+  const refImgs = PRODUCTS.filter((p) => !p.accessory).map((p) => ({ id: p.id, src: p.images[0], name: p.name }))
+    .concat([{ id: "sampler-2", src: "assets/img/products/sampler-2.jpg", name: "Bảng mẫu Winter" }, { id: "ash-4", src: "assets/img/products/ash-4.jpg", name: "Winter Ash detail" }]);
+  $("#refGrid").innerHTML = refImgs.map((r) => `<label class="ref-item" title="${esc(r.name)}"><input type="checkbox" value="${r.id}"><img src="${r.src}" alt="${esc(r.name)}" loading="lazy"></label>`).join("");
+  $$("#refGrid input").forEach((c) => (c.onchange = () => { st.refs = $$("#refGrid input:checked").map((i) => refImgs.find((r) => r.id === i.value)); summary(); }));
+  mountUploader($("#uploader"), st.uploads, summary);
+
+  // Step 3: calendar
+  const refreshSlots = () => mountSlots($("#slots"), st, summary);
+  mountCalendar($("#calendar"), st, () => { refreshSlots(); summary(); });
+  refreshSlots();
+
+  // Step 4: prefill
+  if (user) { $("#name").value = user.name || ""; $("#phone").value = user.phone || ""; $("#email").value = user.email || ""; }
+
+  function summary() {
+    const s = st.service && findService(st.service);
+    const thumbs = [...st.refs.map((r) => r.src), ...st.uploads.map((u) => u.src)];
+    $("#summary").innerHTML = `<h4>Lịch hẹn của bạn</h4><dl>
+      <div><dt>Dịch vụ</dt><dd>${s ? `${s.name} — ${s.vi}<br><span class="muted small">${priceLabel(s)} · ${s.duration} phút</span>` : '<span class="muted">Chưa chọn</span>'}</dd></div>
+      <div><dt>Mẫu tham khảo</dt><dd>${thumbs.length ? `<div class="sc-thumbs">${thumbs.slice(0, 8).map((t) => `<img src="${t}" alt="">`).join("")}</div>` : '<span class="muted">—</span>'}</dd></div>
+      <div><dt>Thời gian</dt><dd>${st.date ? viDate(st.date) : '<span class="muted">Chưa chọn</span>'}${st.time ? ` · <b>${st.time}</b>` : ""}</dd></div>
+      <div><dt>Địa điểm</dt><dd>${STORE.address}</dd></div></dl>`;
+  }
+  summary();
+
+  const wz = Wizard($("#wizardRoot"), { steps: ["Dịch vụ", "Mẫu tham khảo", "Ngày & giờ", "Thông tin", "Xác nhận"], onShow: (i) => { if (i === 4) review(); } });
+  $$("[data-prev]").forEach((b) => (b.onclick = wz.prev));
+  $$("[data-next]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.next;
+    if (i === 0 && !st.service) return toast("Vui lòng chọn dịch vụ");
+    if (i === 2 && (!st.date || !st.time)) return toast("Vui lòng chọn ngày và khung giờ còn trống");
+    if (i === 3) {
+      const name = $("#name").value.trim(), phone = $("#phone").value.replace(/\s/g, "");
+      if (!name) return toast("Vui lòng nhập họ tên");
+      if (!/^(\+?84|0)\d{8,10}$/.test(phone)) return toast("Số điện thoại chưa hợp lệ");
+      const em = $("#email").value.trim(); if (em && !/^\S+@\S+\.\S+$/.test(em)) return toast("Email chưa hợp lệ");
+    }
+    wz.next();
+  }));
+
+  function review() {
+    const s = findService(st.service);
+    const thumbs = [...st.refs.map((r) => r.src), ...st.uploads.map((u) => u.src)];
+    $("#review").innerHTML = `
+      <tr><td>Dịch vụ</td><td>${s.name} — ${s.vi}<br><span class="muted small">${s.desc}</span></td></tr>
+      <tr><td>Giá dự kiến</td><td>${priceLabel(s)}</td></tr>
+      <tr><td>Thời lượng</td><td>~ ${s.duration} phút</td></tr>
+      <tr><td>Ngày & giờ</td><td>${viDate(st.date)} · <b>${st.time}</b></td></tr>
+      <tr><td>Mẫu tham khảo</td><td>${thumbs.length ? `<div class="sc-thumbs" style="display:flex;gap:6px;flex-wrap:wrap">${thumbs.map((t) => `<img src="${t}" style="width:56px;height:56px;object-fit:cover" alt="">`).join("")}</div>` : "—"}</td></tr>
+      <tr><td>Ghi chú mẫu</td><td>${esc($("#designNote").value) || "—"}</td></tr>
+      <tr><td>Khách hàng</td><td>${esc($("#name").value)} · ${esc($("#phone").value)}${$("#email").value ? " · " + esc($("#email").value) : ""}</td></tr>
+      <tr><td>Xác nhận qua</td><td>${esc($("#contactVia").value)}</td></tr>
+      <tr><td>Ghi chú</td><td>${esc($("#note").value) || "—"}</td></tr>`;
+  }
+
+  $("#submit").onclick = () => {
+    if (!$("#agree").checked) return toast("Vui lòng đồng ý với chính sách đổi / huỷ lịch");
+    const s = findService(st.service);
+    const b = Booking.add({
+      service: st.service, date: st.date, time: st.time, duration: s.duration,
+      name: $("#name").value.trim(), phone: $("#phone").value.trim(), email: $("#email").value.trim(), contactVia: $("#contactVia").value,
+      note: $("#note").value.trim(), designNote: $("#designNote").value.trim(),
+      refs: [...st.refs.map((r) => r.src), ...st.uploads.map((u) => u.src)], refNotes: st.uploads.map((u) => u.note).filter(Boolean),
+    });
+    if (!b) { toast("Rất tiếc, khung giờ này vừa có người đặt. Vui lòng chọn giờ khác."); wz.show(2); refreshSlots(); return; }
+    $("#donePanel").innerHTML = `<div class="success">
+      <div class="ok">${IC.check}</div>
+      <span class="eyebrow">Booking request received</span>
+      <h2>Yêu cầu đặt lịch đã được gửi!</h2>
+      <div class="code-pill">${b.id}</div>
+      <p>Cảm ơn ${esc(b.name)} đã chọn Just.hi. Lịch hẹn <b>${s.name}</b> lúc <b>${b.time}, ${viDate(b.date)}</b> đang ở trạng thái <span class="pill pending">Chờ xác nhận</span>. Just.hi sẽ liên hệ qua ${esc(b.contactVia)} để xác nhận trong vòng 2 giờ làm việc.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px">
+        <button class="btn btn-outline" id="ics">Thêm vào lịch</button>
+        <a class="btn btn-outline" href="${STORE.social.whatsapp}?text=${encodeURIComponent(`Chào Just.hi, mình vừa đặt lịch ${b.id} (${s.name}) lúc ${b.time} ngày ${fmtDate(b.date)}.`)}" target="_blank" rel="noopener">Nhắn WhatsApp</a>
+        <a class="btn btn-dark" href="account.html#bookings">Xem lịch hẹn của tôi</a>
+      </div></div>`;
+    $("#ics").onclick = () => downloadICS(b, s.name);
+    $(".progress").style.display = "none"; $("#summary").style.display = "none";
+    wz.show(5);
+  };
+});
+</script>
+</body>
+</html>

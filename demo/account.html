@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="account">
+<main>
+  <section class="page-hero" style="padding-bottom:28px"><div class="container"><span class="eyebrow">Account</span><h1 id="hello">Tài khoản</h1></div></section>
+  <section class="section-sm" style="padding-top:0"><div class="container" id="root"></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+const BK_LABEL = { pending: "Chờ xác nhận", confirmed: "Đã xác nhận", completed: "Hoàn thành", cancelled: "Đã huỷ" };
+const OD_LABEL = { pending: "Chờ thanh toán", paid: "Đã thanh toán", making: "Đang thực hiện", shipping: "Đang giao", completed: "Hoàn thành", cancelled: "Đã huỷ" };
+document.addEventListener("DOMContentLoaded", () => {
+  const norm = (p) => (p || "").replace(/\s/g, "");
+  function authView() {
+    $("#hello").textContent = "Đăng nhập / Đăng ký";
+    $("#root").innerHTML = `<div class="auth-grid">
+      <form class="card" id="login"><h3>Đăng nhập</h3>
+        <div class="field"><label>Email hoặc số điện thoại</label><input id="lId" required></div>
+        <div class="field"><label>Mật khẩu</label><input id="lPw" type="password" required></div>
+        <button class="btn btn-dark btn-block">Đăng nhập</button>
+        <p class="muted small" style="margin-top:12px">Demo: nhập bất kỳ — tài khoản lưu trên trình duyệt của bạn.</p></form>
+      <form class="card" id="register"><h3>Tạo tài khoản</h3>
+        <div class="field"><label>Họ và tên</label><input id="rName" required></div>
+        <div class="field"><label>Số điện thoại</label><input id="rPhone" type="tel" required></div>
+        <div class="field"><label>Email</label><input id="rEmail" type="email" required></div>
+        <div class="field"><label>Mật khẩu</label><input id="rPw" type="password" minlength="6" required></div>
+        <button class="btn btn-outline btn-block">Đăng ký</button></form></div>`;
+    $("#login").onsubmit = (e) => { e.preventDefault(); const id = $("#lId").value.trim();
+      const saved = DB.get("account", null);
+      DB.set("user", saved && (saved.email === id || norm(saved.phone) === norm(id)) ? saved : { name: id.split("@")[0], email: id.includes("@") ? id : "", phone: id.includes("@") ? "" : id });
+      toast("Đăng nhập thành công"); view(); };
+    $("#register").onsubmit = (e) => { e.preventDefault(); const u = { name: $("#rName").value.trim(), phone: $("#rPhone").value.trim(), email: $("#rEmail").value.trim() };
+      DB.set("account", u); DB.set("user", u); toast("Chào mừng bạn đến với Just.hi ♡"); view(); };
+  }
+
+  function dashView(u) {
+    $("#hello").innerHTML = `Xin chào, <em>${esc(u.name || "bạn")}</em>`;
+    const mine = (x) => (u.phone && norm(x.phone) === norm(u.phone)) || (u.email && x.email === u.email);
+    const orders = DB.get("orders", []).filter(mine);
+    const bookings = Booking_all().filter(mine);
+    const wish = Wish.ids().map(findProduct).filter(Boolean);
+    $("#root").innerHTML = `
+      <div class="stat-row"><div class="stat"><b>${orders.length}</b><span>Đơn hàng</span></div><div class="stat"><b>${bookings.length}</b><span>Lịch hẹn</span></div>
+        <div class="stat"><b>${wish.length}</b><span>Yêu thích</span></div><div class="stat"><b>${Cart.count()}</b><span>Trong giỏ</span></div></div>
+      <div class="tabs" id="tabs"><button data-t="orders">Đơn hàng</button><button data-t="bookings">Lịch hẹn</button><button data-t="wish">Yêu thích</button><button data-t="profile">Thông tin cá nhân</button></div>
+      <div class="tab-panel" id="t-orders">${orders.length ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Sản phẩm</th><th>Tổng</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        ${orders.reverse().map((o) => `<tr><td><b>${o.code}</b></td><td>${fmtDate(o.createdAt)}</td><td>${o.items.map((i) => `${findProduct(i.id).name} ×${i.qty}`).join("<br>")}</td><td>${fmt(o.total)}</td>
+          <td><span class="pill ${o.payment === "paid" ? "paid" : "unpaid"}">${o.payment === "paid" ? "Đã thanh toán" : "Chưa thanh toán"}</span></td><td><span class="pill">${OD_LABEL[o.status] || o.status}</span></td>
+          <td><a class="link-btn" href="order-tracking.html?code=${o.code}&phone=${encodeURIComponent(o.phone)}">Theo dõi</a></td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="muted">Bạn chưa có đơn hàng nào. Với bản demo, hãy đăng ký bằng số <b>0900000000</b> để xem đơn mẫu.</p>`}</div>
+      <div class="tab-panel" id="t-bookings">${bookings.length ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>Mã</th><th>Dịch vụ</th><th>Ngày & giờ</th><th>Ảnh mẫu</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        ${bookings.reverse().map((b) => `<tr><td><b>${b.id}</b></td><td>${findService(b.service)?.name || b.service}</td><td>${fmtDate(b.date + "T00:00")} · ${b.time}</td>
+          <td>${(b.refs || []).slice(0, 4).map((r) => `<img src="${r}" alt="">`).join("")}</td><td><span class="pill ${b.status}">${BK_LABEL[b.status]}</span></td>
+          <td>${b.status === "pending" || b.status === "confirmed" ? `<button class="link-btn" data-cancel="${b.id}">Huỷ lịch</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+        : `<p class="muted">Chưa có lịch hẹn. <a class="link-btn" href="booking.html">Đặt lịch ngay</a></p>`}</div>
+      <div class="tab-panel" id="t-wish"><div class="p-grid">${wish.map(productCard).join("") || `<p class="muted">Chưa có sản phẩm yêu thích.</p>`}</div></div>
+      <div class="tab-panel" id="t-profile"><form class="card form-grid" id="profile" style="max-width:720px">
+        <div class="field"><label>Họ và tên</label><input id="pName" value="${esc(u.name || "")}"></div>
+        <div class="field"><label>Số điện thoại</label><input id="pPhone" value="${esc(u.phone || "")}"></div>
+        <div class="field full"><label>Email</label><input id="pEmail" type="email" value="${esc(u.email || "")}"></div>
+        <div class="field full"><label>Địa chỉ giao hàng mặc định</label><input id="pAddr" value="${esc(u.address || "")}"></div>
+        <div class="full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-dark">Lưu thay đổi</button><button type="button" class="btn btn-outline" id="logout">Đăng xuất</button></div></form></div>`;
+    const tab = (t) => { $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.t === t)); $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "t-" + t)); };
+    $$("#tabs button").forEach((b) => (b.onclick = () => tab(b.dataset.t)));
+    tab(location.hash === "#bookings" ? "bookings" : location.hash === "#wish" ? "wish" : "orders");
+    $$("[data-cancel]").forEach((b) => (b.onclick = () => confirmClick(b, "Bấm lần nữa để huỷ", () => { const list = Booking_all(); list.find((x) => x.id === b.dataset.cancel).status = "cancelled"; DB.set("bookings", list); toast("Đã huỷ lịch hẹn"); dashView(u); tab("bookings"); })));
+    $("#profile").onsubmit = (e) => { e.preventDefault(); const nu = { name: $("#pName").value.trim(), phone: $("#pPhone").value.trim(), email: $("#pEmail").value.trim(), address: $("#pAddr").value.trim() };
+      DB.set("user", nu); DB.set("account", nu); toast("Đã lưu thông tin"); dashView(nu); tab("profile"); };
+    $("#logout").onclick = () => { DB.del("user"); toast("Đã đăng xuất"); view(); };
+    bindWishButtons(); refreshReveal();
+  }
+  const Booking_all = () => DB.get("bookings", []);
+  function view() { const u = DB.get("user", null); u ? dashView(u) : authView(); }
+  view();
+});
+</script>
+</body>
+</html>

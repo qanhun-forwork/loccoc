@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Nail Design — Thiết kế Nail Tip theo yêu cầu | Just.hi nail</title>
+  <meta name="description" content="Gửi ảnh tham khảo, chọn dáng, độ dài, màu sắc và đặt lịch để Just.hi thiết kế bộ Nail Tip riêng cho bạn.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="custom">
+<main>
+  <!-- Phần 1: Banner -->
+  <section class="page-banner">
+    <img src="assets/img/products/sampler-3.jpg" alt="Nail Tip thiết kế riêng của Just.hi" style="object-position:center 40%">
+    <div class="container">
+      <span class="eyebrow">Custom Nail</span>
+      <h1 data-i18n="page.custom">Custom Nail Design</h1>
+      <p>Tạo nên bộ móng mang dấu ấn cá nhân từ chính những ý tưởng và nguồn cảm hứng của bạn.</p>
+      <a href="#start" class="btn btn-light" style="margin-top:12px"><span data-i18n="btn.start">Start Your Custom Design</span> <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <!-- Phần 2: Quy trình -->
+  <section class="section">
+    <div class="container">
+      <div class="center" style="margin-bottom:48px"><span class="eyebrow">How it works</span><h2>Quy trình đặt thiết kế</h2></div>
+      <div class="process">
+        <div class="process-card reveal"><span class="num">01</span><h3>Upload Your Inspiration</h3><p>Tải lên hình ảnh mẫu nail yêu thích — từ Pinterest, Instagram hay ảnh bạn tự chụp.</p></div>
+        <div class="process-card reveal"><span class="num">02</span><h3>Customize Your Request</h3><p>Lựa chọn kiểu dáng, chiều dài, màu sắc và mô tả yêu cầu thiết kế của bạn.</p></div>
+        <div class="process-card reveal"><span class="num">03</span><h3>Book Your Appointment</h3><p>Hoàn thiện thông tin và đặt lịch để cùng Just.hi tư vấn, chốt size và thực hiện thiết kế.</p></div>
+      </div>
+      <p class="center muted small" style="margin-top:28px">Just.hi không yêu cầu bạn tự thiết kế trên website — đội ngũ của chúng mình sẽ thực hiện dựa trên hình ảnh và thông tin bạn gửi.</p>
+    </div>
+  </section>
+
+  <!-- Wizard -->
+  <section class="section bg-paper" id="start" style="scroll-margin-top:80px">
+    <div class="container" id="wizardRoot">
+      <ol class="progress"></ol>
+      <div class="wizard">
+        <div>
+          <!-- 1 Upload -->
+          <div class="wz-panel">
+            <span class="eyebrow">Step 01</span>
+            <h2>Upload Your Inspiration</h2>
+            <p class="muted">Tải lên ít nhất 1 ảnh tham khảo. Bạn có thể thêm ghi chú cho từng ảnh (VD: “lấy màu của ảnh này”, “thích charm ở ngón áp út”).</p>
+            <div id="uploader"></div>
+            <div class="wz-nav"><span></span><button class="btn btn-dark" data-next="0">Tiếp tục</button></div>
+          </div>
+          <!-- 2 Customize -->
+          <div class="wz-panel">
+            <span class="eyebrow">Step 02</span>
+            <h2>Customize Your Request</h2>
+            <div class="opt"><div class="opt-label"><span>Dáng móng</span><a href="nail-tip.html#size-guide" target="_blank">Xem minh hoạ</a></div><div class="opt-btns" id="shapeOpts"></div></div>
+            <div class="opt"><div class="opt-label"><span>Độ dài</span></div><div class="opt-btns" id="lengthOpts"></div></div>
+            <div class="opt"><div class="opt-label"><span>Size</span><a href="nail-tip.html#size-guide" target="_blank">Bảng size</a></div><div class="opt-btns" id="sizeOpts"></div></div>
+            <div class="opt"><div class="opt-label"><span>Tông màu mong muốn (chọn nhiều)</span></div><div class="color-picks" id="colorOpts"></div></div>
+            <div class="opt"><div class="opt-label"><span>Phong cách</span></div><div class="opt-btns" id="styleOpts"></div></div>
+            <div class="form-grid">
+              <div class="field"><label for="qty">Số bộ</label><input id="qty" type="number" min="1" value="1"></div>
+              <div class="field"><label for="budget">Ngân sách dự kiến</label>
+                <select id="budget"><option>Dưới 400.000đ</option><option selected>400.000đ – 600.000đ</option><option>600.000đ – 900.000đ</option><option>Trên 900.000đ</option></select></div>
+              <div class="field full"><label for="idea">Mô tả ý tưởng *</label><textarea id="idea" rows="4" placeholder="Kể cho Just.hi nghe về bộ móng bạn mơ ước: dịp sử dụng, màu sắc, chi tiết muốn có…"></textarea></div>
+            </div>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Quay lại</button><button class="btn btn-dark" data-next="1">Đặt lịch tư vấn</button></div>
+          </div>
+          <!-- 3 Appointment -->
+          <div class="wz-panel">
+            <span class="eyebrow">Step 03</span>
+            <h2>Book Your Appointment</h2>
+            <p class="muted">Dịch vụ: <b>Custom Nail Design – Thiết kế Nail theo yêu cầu</b> · tư vấn ~45 phút tại studio.</p>
+            <div class="date-time"><div id="calendar"></div><div id="slots"></div></div>
+            <h3 style="margin-top:36px">Thông tin khách hàng</h3>
+            <div class="form-grid">
+              <div class="field"><label for="name">Họ và tên *</label><input id="name" autocomplete="name"></div>
+              <div class="field"><label for="phone">Số điện thoại *</label><input id="phone" type="tel" autocomplete="tel"></div>
+              <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+              <div class="field"><label for="ig">Instagram</label><input id="ig" placeholder="@username"></div>
+              <div class="field full"><label for="note">Ghi chú bổ sung</label><textarea id="note" rows="2"></textarea></div>
+            </div>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Quay lại</button><button class="btn btn-dark" data-next="2">Xem lại</button></div>
+          </div>
+          <!-- 4 Review -->
+          <div class="wz-panel">
+            <span class="eyebrow">Review</span>
+            <h2>Xem lại yêu cầu & lịch hẹn</h2>
+            <table class="review-table" id="review"></table>
+            <div class="wz-nav"><button class="btn btn-outline" data-prev>Chỉnh sửa</button><button class="btn btn-dark" id="confirm">Confirm Booking</button></div>
+          </div>
+          <div class="wz-panel" id="donePanel"></div>
+        </div>
+        <aside class="summary-card" id="summary"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="split-img reveal"><img src="assets/img/products/ash-2.jpg" alt="" loading="lazy"></div>
+      <div class="split-text reveal">
+        <span class="eyebrow">Good to know</span>
+        <h2>Trước khi bạn bắt đầu</h2>
+        <ul class="service-list">
+          <li><span>Thời gian thực hiện</span><span>5 – 10 ngày sau khi chốt mẫu</span></li>
+          <li><span>Phác thảo & báo giá</span><span>gửi trước khi thực hiện</span></li>
+          <li><span>Thanh toán</span><span>100% sau khi duyệt thiết kế</span></li>
+          <li><span>Đổi trả</span><span>không áp dụng cho mẫu riêng</span></li>
+        </ul>
+        <a href="contact.html#faq" class="link-arrow">Câu hỏi thường gặp <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/booking.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const st = { uploads: [], shape: "oval", length: "short", size: "S", colors: [], style: "japanese", date: null, time: null };
+  const user = DB.get("user", null);
+  if (user) { $("#name").value = user.name || ""; $("#phone").value = user.phone || ""; $("#email").value = user.email || ""; }
+
+  mountUploader($("#uploader"), st.uploads, summary);
+  const opts = (el, list, key, icon) => {
+    $(el).innerHTML = list.map(([v, l]) => `<button type="button" data-v="${v}" class="${st[key] === v ? "active" : ""}">${icon ? shapeSVG(v) : ""}${l}</button>`).join("");
+    $$(`${el} button`).forEach((b) => (b.onclick = () => { st[key] = b.dataset.v; $$(`${el} button`).forEach((x) => x.classList.toggle("active", x === b)); summary(); }));
+  };
+  opts("#shapeOpts", FILTERS.shape, "shape", true);
+  opts("#lengthOpts", FILTERS.length, "length");
+  opts("#sizeOpts", [["XS", "XS"], ["S", "S"], ["M", "M"], ["L", "L"], ["unsure", "Chưa rõ — đo tại studio"]], "size");
+  opts("#styleOpts", [...FILTERS.style, ["mix", "Kết hợp"]], "style");
+  $("#colorOpts").innerHTML = FILTERS.color.map(([v, l, hex]) => `<label class="color-pick"><input type="checkbox" value="${v}"><i style="background:${hex}"></i>${l}</label>`).join("");
+  $$("#colorOpts input").forEach((c) => (c.onchange = () => { st.colors = $$("#colorOpts input:checked").map((i) => i.value); summary(); }));
+
+  const refreshSlots = () => mountSlots($("#slots"), st, summary);
+  mountCalendar($("#calendar"), st, () => { refreshSlots(); summary(); });
+  refreshSlots();
+
+  const label = (list, v) => (list.find((x) => x[0] === v) || [, v])[1];
+  function summary() {
+    $("#summary").innerHTML = `<h4>Yêu cầu của bạn</h4><dl>
+      <div><dt>Service</dt><dd>Custom Nail Design</dd></div>
+      <div><dt>Design Reference</dt><dd>${st.uploads.length ? `<div class="sc-thumbs">${st.uploads.map((u) => `<img src="${u.src}" alt="">`).join("")}</div>` : '<span class="muted">Chưa có ảnh</span>'}</dd></div>
+      <div><dt>Tuỳ chọn</dt><dd>${cap(st.shape)} · ${cap(st.length)} · Size ${st.size === "unsure" ? "đo tại studio" : st.size}<br>${st.colors.map((c) => label(FILTERS.color, c)).join(", ") || ""}</dd></div>
+      <div><dt>Appointment</dt><dd>${st.date ? viDate(st.date) : '<span class="muted">Chưa chọn</span>'}${st.time ? ` · <b>${st.time}</b>` : ""}</dd></div></dl>`;
+  }
+  summary();
+
+  const wz = Wizard($("#wizardRoot"), { steps: ["Upload", "Customize", "Appointment", "Confirm"], onShow: (i) => i === 3 && review() });
+  $$("[data-prev]").forEach((b) => (b.onclick = wz.prev));
+  $$("[data-next]").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.next;
+    if (i === 0 && !st.uploads.length) return toast("Vui lòng tải lên ít nhất 1 ảnh tham khảo");
+    if (i === 1 && $("#idea").value.trim().length < 10) return toast("Hãy mô tả ý tưởng của bạn (ít nhất 10 ký tự)");
+    if (i === 2) {
+      if (!st.date || !st.time) return toast("Vui lòng chọn ngày và khung giờ");
+      if (!$("#name").value.trim()) return toast("Vui lòng nhập họ tên");
+      if (!/^(\+?84|0)\d{8,10}$/.test($("#phone").value.replace(/\s/g, ""))) return toast("Số điện thoại chưa hợp lệ");
+    }
+    wz.next();
+  }));
+
+  function review() {
+    $("#review").innerHTML = `
+      <tr><td>Service</td><td>Custom Nail Design – Thiết kế Nail theo yêu cầu</td></tr>
+      <tr><td>Appointment Date</td><td>${viDate(st.date)}</td></tr>
+      <tr><td>Appointment Time</td><td><b>${st.time}</b></td></tr>
+      <tr><td>Customer Information</td><td>${esc($("#name").value)} · ${esc($("#phone").value)}${$("#email").value ? "<br>" + esc($("#email").value) : ""}${$("#ig").value ? "<br>IG: " + esc($("#ig").value) : ""}</td></tr>
+      <tr><td>Design Reference</td><td><div style="display:flex;gap:8px;flex-wrap:wrap">${st.uploads.map((u) => `<figure style="margin:0;width:84px"><img src="${u.src}" style="width:84px;height:84px;object-fit:cover" alt=""><figcaption class="small muted">${esc(u.note)}</figcaption></figure>`).join("")}</div></td></tr>
+      <tr><td>Tuỳ chọn thiết kế</td><td>Dáng ${cap(st.shape)} · ${cap(st.length)} · Size ${st.size === "unsure" ? "đo tại studio" : st.size} · ${label([...FILTERS.style, ["mix", "Kết hợp"]], st.style)}<br>Màu: ${st.colors.map((c) => label(FILTERS.color, c)).join(", ") || "—"} · ${$("#qty").value} bộ · ${esc($("#budget").value)}</td></tr>
+      <tr><td>Ý tưởng</td><td>${esc($("#idea").value)}</td></tr>
+      <tr><td>Additional Notes</td><td>${esc($("#note").value) || "—"}</td></tr>`;
+  }
+
+  $("#confirm").onclick = () => {
+    const req = {
+      id: "CR-" + String(Date.now()).slice(-6), createdAt: new Date().toISOString(), status: "new",
+      shape: st.shape, length: st.length, size: st.size, colors: st.colors, style: st.style, qty: +$("#qty").value || 1,
+      budget: $("#budget").value, idea: $("#idea").value.trim(), refs: st.uploads.map((u) => ({ src: u.src, note: u.note })),
+      name: $("#name").value.trim(), phone: $("#phone").value.trim(), email: $("#email").value.trim(), ig: $("#ig").value.trim(),
+    };
+    const b = Booking.add({ service: "custom-design", date: st.date, time: st.time, duration: 45, name: req.name, phone: req.phone, email: req.email,
+      contactVia: "Instagram", note: $("#note").value.trim(), refs: req.refs.map((r) => r.src), customId: req.id });
+    if (!b) { toast("Khung giờ này vừa có người đặt, vui lòng chọn giờ khác."); wz.show(2); refreshSlots(); return; }
+    req.bookingId = b.id; req.status = "pending";
+    DB.set("customs", [...DB.get("customs", []), req]);
+    $("#donePanel").innerHTML = `<div class="success">
+      <div class="ok">${IC.check}</div>
+      <h2>Your Custom Nail Appointment Request Has Been Received!</h2>
+      <div class="code-pill">${req.id} · ${b.id}</div>
+      <p>Cảm ơn bạn đã lựa chọn Just.hi. Chúng mình đã nhận được yêu cầu thiết kế và thông tin đặt lịch của bạn. Đội ngũ Just.hi sẽ liên hệ để xác nhận lịch hẹn và trao đổi thêm về ý tưởng thiết kế.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px">
+        <button class="btn btn-outline" id="ics">Thêm vào lịch</button>
+        <a class="btn btn-outline" href="${STORE.igDM}" target="_blank" rel="noopener">Nhắn Instagram</a>
+        <a class="btn btn-dark" href="account.html#bookings">Xem lịch hẹn</a>
+      </div></div>`;
+    $("#ics").onclick = () => downloadICS(b, "Custom Nail Design");
+    $(".progress").style.display = "none"; $("#summary").style.display = "none";
+    wz.show(4);
+  };
+  refreshReveal();
+});
+</script>
+</body>
+</html>

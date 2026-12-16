@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanh toán | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="checkout">
+<main>
+  <section class="page-hero" style="padding-bottom:24px"><div class="container">
+    <div class="crumbs"><a href="cart.html">Giỏ hàng</a><span>/</span>Thanh toán</div>
+    <span class="eyebrow">Checkout</span><h1>Thanh toán</h1></div></section>
+  <section class="section-sm" style="padding-top:8px"><div class="container" id="root"></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = DB.get("user", null);
+  const st = { ship: "domestic", pay: "bank", coupon: DB.get("coupon", "") };
+  if (!Cart.items().length) {
+    $("#root").innerHTML = `<div class="empty"><p style="font:400 26px var(--serif)">Chưa có sản phẩm để thanh toán.</p><a class="btn btn-dark" href="nail-tip.html">Khám phá Nail Tip</a></div>`;
+    return;
+  }
+  $("#root").innerHTML = `<div class="checkout">
+    <form id="coForm" novalidate>
+      <div class="notice">${IC.check}<div><b>Thanh toán trước 100%.</b> Sau khi đặt hàng, bạn gửi mã đơn cho Just.hi qua Instagram @${STORE.igHandle} để được xác nhận và nhận thông tin chuyển khoản.</div></div>
+      <div class="co-section"><h3>Thông tin người nhận</h3>
+        <div class="form-grid">
+          <div class="field"><label for="name">Họ và tên người nhận *</label><input id="name" autocomplete="name" value="${esc(user?.name || "")}"></div>
+          <div class="field"><label for="phone">Số điện thoại *</label><input id="phone" type="tel" autocomplete="tel" value="${esc(user?.phone || "")}"></div>
+          <div class="field full"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" value="${esc(user?.email || "")}"></div>
+          <div class="field full"><label for="address">Địa chỉ giao hàng *</label><input id="address" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" value="${esc(user?.address || "")}"></div>
+          <div class="field"><label for="ig">Instagram (để xác nhận đơn)</label><input id="ig" placeholder="@username"></div>
+          <div class="field"><label for="country">Quốc gia</label><select id="country"><option>Việt Nam</option><option>Japan</option><option>Korea</option><option>Other</option></select></div>
+        </div></div>
+      <div class="co-section"><h3>Phương thức vận chuyển</h3><div class="svc-pick" id="shipOpts"></div></div>
+      <div class="co-section"><h3>Phương thức thanh toán</h3><div class="svc-pick">
+        <label class="radio-card"><input type="radio" name="pay" value="bank" checked><span><b>Chuyển khoản ngân hàng</b><small>Thanh toán 100% trước khi giao hàng</small></span><span></span></label>
+        <label class="radio-card"><input type="radio" name="pay" value="intl"><span><b>PayPal / Wise</b><small>Dành cho khách quốc tế — đang tích hợp</small></span><span></span></label>
+      </div></div>
+      <div class="co-section"><h3>Ghi chú đơn hàng</h3><div class="field"><textarea id="note" rows="3" placeholder="Ghi chú cho Just.hi (giờ nhận hàng, gói quà, lời nhắn…)"></textarea></div></div>
+      <button class="btn btn-dark btn-block" id="placeOrder">Đặt hàng & gửi qua Instagram</button>
+      <p class="muted small" style="margin-top:12px">Bằng việc đặt hàng, bạn đồng ý với <a class="link-btn" href="policy.html" target="_blank">chính sách mua hàng & đổi trả</a>.</p>
+    </form>
+    <aside class="totals" id="totals"></aside>
+  </div>`;
+
+  $("#shipOpts").innerHTML = SHIPPING.map((s) => `<label class="radio-card"><input type="radio" name="ship" value="${s.id}" ${s.id === st.ship ? "checked" : ""}><span><b>${s.name}</b><small>${s.eta}</small></span><span class="rc-price">${s.fee ? fmt(s.fee) : s.id === "intl" ? "Báo phí" : "Miễn phí"}</span></label>`).join("");
+  $$("[name=ship]").forEach((r) => (r.onchange = () => { st.ship = r.value; totals(); }));
+  $$("[name=pay]").forEach((r) => (r.onchange = () => (st.pay = r.value)));
+
+  function totals() {
+    const t = cartTotals(st.coupon, st.ship);
+    $("#totals").innerHTML = `<h4>Đơn hàng</h4>
+      <div class="mc-lines" style="padding:0;max-height:none">${Cart.items().map((i) => {
+        const p = findProduct(i.id);
+        return `<div class="cart-line" style="grid-template-columns:64px 1fr"><div class="cl-img"><img src="${p.images[0]}" alt=""></div>
+          <div><div class="row-between"><b style="font:400 18px var(--serif)">${esc(p.name)} × ${i.qty}</b><span>${fmt(p.price * i.qty)}</span></div>
+          <div class="muted small">${p.sku}${i.size ? ` · Size ${esc(i.size)}` : ""}${i.shape ? " · " + cap(i.shape) : ""}${i.length ? " · " + cap(i.length) : ""}</div></div></div>`;
+      }).join("")}</div>
+      <form class="coupon" id="cpn"><input id="cpnInput" placeholder="Mã giảm giá" value="${esc(st.coupon)}"><button class="btn btn-outline">Áp dụng</button></form>
+      <div class="row-between"><span>Tạm tính</span><span>${fmt(t.subtotal)}</span></div>
+      ${t.discount ? `<div class="row-between"><span>Giảm giá (${t.coupon})</span><span>− ${fmt(t.discount)}</span></div>` : ""}
+      <div class="row-between"><span>Vận chuyển · ${t.ship.name}</span><span>${t.ship.id === "intl" ? "Báo phí riêng" : t.shipping ? fmt(t.shipping) : "Miễn phí"}</span></div>
+      <div class="row-between grand"><span>Tổng thanh toán</span><b>${fmt(t.total)}</b></div>`;
+    $("#cpn").onsubmit = (e) => { e.preventDefault(); const c = $("#cpnInput").value.trim().toUpperCase();
+      if (c && !COUPONS[c]) return toast("Mã giảm giá không hợp lệ"); st.coupon = c; DB.set("coupon", c); if (c) toast(`Đã áp dụng ${c}`); totals(); };
+    return t;
+  }
+  totals();
+
+  $("#coForm").onsubmit = (e) => {
+    e.preventDefault();
+    const v = (id) => $("#" + id).value.trim();
+    if (!v("name") || !v("address")) return toast("Vui lòng nhập họ tên và địa chỉ giao hàng");
+    if (!/^(\+?\d{8,13}|0\d{9,10})$/.test(v("phone").replace(/\s/g, ""))) return toast("Số điện thoại chưa hợp lệ");
+    if (!/^\S+@\S+\.\S+$/.test(v("email"))) return toast("Email chưa hợp lệ");
+    const t = totals();
+    const orders = DB.get("orders", []);
+    const yy = new Date().getFullYear().toString().slice(2);
+    const seq = orders.reduce((m, o) => Math.max(m, +(o.code.slice(4)) || 0), 0) + 1;
+    const code = "JH" + yy + String(seq).padStart(4, "0");
+    const order = { code, createdAt: new Date().toISOString(), name: v("name"), phone: v("phone"), email: v("email"), address: v("address") + ", " + v("country"), ig: v("ig"),
+      items: Cart.items().map(({ id, qty, size, shape, length, note, customSizes }) => ({ id, qty, size, shape, length, note, customSizes })),
+      subtotal: t.subtotal, discount: t.discount, coupon: t.coupon, shipping: t.shipping, shipMethod: st.ship, total: t.total, payMethod: st.pay, payment: "unpaid", status: "pending", note: v("note") };
+    DB.set("orders", [...orders, order]);
+    Cart.clear(); DB.set("coupon", "");
+    const lines = order.items.map((i) => { const p = findProduct(i.id); return `• ${p.name} (${p.sku}) x${i.qty}${i.size ? ` — Size ${i.size}` : ""}${i.shape ? `, ${cap(i.shape)}` : ""}${i.length ? `, ${cap(i.length)}` : ""}${i.customSizes ? ` [${i.customSizes}]` : ""}${i.note ? ` — "${i.note}"` : ""}`; }).join("\n");
+    const text = `Chào Just.hi! Mình vừa đặt đơn ${code}:\n${lines}\nTổng: ${fmt(order.total)}${order.shipMethod === "intl" ? " (+ phí ship quốc tế)" : ""}\nNgười nhận: ${order.name} — ${order.phone}\nĐịa chỉ: ${order.address}`;
+    $("#root").innerHTML = `<div class="success narrow">
+      <div class="ok">${IC.check}</div><span class="eyebrow">Order placed</span>
+      <h2>Đặt hàng thành công!</h2><div class="code-pill">${code}</div>
+      <p>Đơn hàng đang ở trạng thái <span class="pill unpaid">Chờ thanh toán</span>. Hoàn tất 3 bước sau để Just.hi bắt đầu làm bộ móng cho bạn:</p>
+      <ol class="ig-steps">
+        <li><div><b>Sao chép nội dung đơn</b><br><span class="muted small">Bấm nút “Sao chép” bên dưới.</span></div></li>
+        <li><div><b>Nhắn Instagram @${STORE.igHandle}</b><br><span class="muted small">Dán nội dung đơn — Just.hi sẽ xác nhận size & gửi thông tin chuyển khoản.</span></div></li>
+        <li><div><b>Chuyển khoản 100%</b><br><span class="muted small">Ghi nội dung: <b>${code}</b>. Đơn được sản xuất ngay khi nhận thanh toán.</span></div></li>
+      </ol>
+      <textarea class="order-text" id="orderText" readonly>${esc(text)}</textarea>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+        <button class="btn btn-outline" id="copy">Sao chép nội dung đơn</button>
+        <a class="btn btn-dark" href="${STORE.igDM}" target="_blank" rel="noopener" id="goIG">Mở Instagram</a>
+      </div>
+      <p class="muted small" style="margin-top:24px">Theo dõi đơn tại <a class="link-btn" href="order-tracking.html?code=${code}&phone=${encodeURIComponent(order.phone)}">trang Theo dõi đơn hàng</a>. Email xác nhận đã được gửi tới ${esc(order.email)} (demo).</p>
+    </div>`;
+    const copy = () => navigator.clipboard?.writeText(text).then(() => toast("Đã sao chép nội dung đơn hàng")).catch(() => { $("#orderText").select(); document.execCommand("copy"); toast("Đã sao chép"); });
+    $("#copy").onclick = copy;
+    $("#goIG").addEventListener("click", copy);
+    scrollTo({ top: 0, behavior: "smooth" });
+  };
+});
+</script>
+</body>
+</html>

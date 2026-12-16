@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theo dõi đơn hàng | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="tracking">
+<main>
+  <section class="page-hero"><div class="container narrow"><span class="eyebrow">Order Tracking</span><h1>Theo dõi đơn hàng</h1>
+    <p>Nhập mã đơn hàng và số điện thoại đặt hàng. Thử với mã demo <b>JH260001</b> · SĐT <b>0900000000</b>.</p></div></section>
+  <section class="section-sm" style="padding-top:0"><div class="container narrow">
+    <form class="card form-grid" id="trackForm">
+      <div class="field"><label for="code">Mã đơn hàng</label><input id="code" placeholder="JH26xxxx" required></div>
+      <div class="field"><label for="phone">Số điện thoại</label><input id="phone" type="tel" required></div>
+      <div class="full"><button class="btn btn-dark">Tra cứu</button></div>
+    </form>
+    <div id="result" style="margin-top:32px"></div>
+  </div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+const ORDER_STEPS = [["pending", "Đã đặt hàng", "Đơn hàng đã được tạo trên website"], ["paid", "Đã thanh toán", "Just.hi đã nhận chuyển khoản 100%"],
+  ["making", "Đang thực hiện", "Bộ móng đang được làm thủ công tại atelier"], ["shipping", "Đang giao hàng", "Đơn đã được bàn giao cho đơn vị vận chuyển"], ["completed", "Hoàn thành", "Giao hàng thành công ♡"]];
+const STATUS_IDX = { pending: 0, paid: 1, making: 2, shipping: 3, completed: 4 };
+function showOrder(o) {
+  const idx = STATUS_IDX[o.status] ?? (o.payment === "paid" ? 1 : 0);
+  $("#result").innerHTML = `<div class="card">
+    <div class="row-between" style="flex-wrap:wrap"><div><span class="eyebrow" style="margin:0">Đơn hàng</span><h3 style="margin:4px 0">${o.code}</h3></div>
+      <div style="text-align:right"><span class="pill ${o.payment === "paid" ? "paid" : "unpaid"}">${o.payment === "paid" ? "Đã thanh toán" : "Chờ thanh toán"}</span><div class="muted small" style="margin-top:6px">Ngày đặt: ${fmtDate(o.createdAt)}</div></div></div>
+    <ul class="timeline">${ORDER_STEPS.map(([k, t, d], i) => `<li class="${i < idx ? "done" : i === idx ? "done now" : ""}"><div><b>${t}</b><span class="small">${d}</span></div></li>`).join("")}</ul>
+    <hr><h4>Sản phẩm</h4>
+    ${o.items.map((i) => { const p = findProduct(i.id); return `<div class="cart-line" style="grid-template-columns:64px 1fr"><div class="cl-img"><img src="${p.images[0]}" alt=""></div>
+      <div><div class="row-between"><b style="font:400 19px var(--serif)">${p.name} × ${i.qty}</b><span>${fmt(p.price * i.qty)}</span></div><div class="muted small">${p.sku}${i.size ? " · Size " + i.size : ""}${i.shape ? " · " + cap(i.shape) : ""}</div></div></div>`; }).join("")}
+    <div class="row-between" style="margin-top:14px"><span>Phí vận chuyển</span><span>${fmt(o.shipping)}</span></div>
+    ${o.discount ? `<div class="row-between"><span>Giảm giá</span><span>− ${fmt(o.discount)}</span></div>` : ""}
+    <div class="row-between" style="font-size:18px;margin-top:6px"><span>Tổng giá trị</span><b style="font:400 26px var(--serif)">${fmt(o.total)}</b></div>
+  </div>`;
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const find = (code, phone) => DB.get("orders", []).find((o) => o.code.toUpperCase() === code.trim().toUpperCase() && o.phone.replace(/\s/g, "") === phone.replace(/\s/g, ""));
+  $("#trackForm").onsubmit = (e) => {
+    e.preventDefault();
+    const o = find($("#code").value, $("#phone").value);
+    if (o) showOrder(o); else $("#result").innerHTML = `<div class="notice soft">Không tìm thấy đơn hàng. Vui lòng kiểm tra lại mã đơn và số điện thoại, hoặc nhắn Instagram @${STORE.igHandle}.</div>`;
+  };
+  if (qp("code")) { $("#code").value = qp("code"); $("#phone").value = qp("phone") || ""; $("#trackForm").requestSubmit(); }
+});
+</script>
+</body>
+</html>

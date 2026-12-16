@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nail Studio — Dịch vụ & Bảng giá | Just.hi nail</title>
+  <meta name="description" content="Dịch vụ làm móng tại Just.hi Studio: chăm sóc, sơn gel, Japanese & Korean nuance, 3D art, nối móng. Xem bảng giá và đặt lịch online.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="studio">
+<main>
+  <section class="page-banner">
+    <img src="assets/img/stock/studio-process.jpg" alt="Just.hi Studio">
+    <div class="container">
+      <span class="eyebrow">Nail Studio</span>
+      <h1 data-i18n="page.studio">Dịch vụ & Đặt lịch</h1>
+      <p>Một giờ chậm lại giữa thành phố — chăm sóc, lên màu và thiết kế theo tinh thần nuance Nhật – Hàn.</p>
+      <a href="booking.html" class="btn btn-light" style="margin-top:12px"><span data-i18n="btn.book">Đặt lịch</span> <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Signature Services</span><h2>Dịch vụ nổi bật</h2></div>
+        <p class="muted" style="max-width:420px;margin:0">Mỗi dịch vụ đều bao gồm vệ sinh dụng cụ tiệt trùng, tư vấn dáng móng và bảo hành bong tróc 5 ngày.</p></div>
+      <div class="svc-grid" id="featured"></div>
+    </div>
+  </section>
+
+  <section class="section bg-paper" id="menu">
+    <div class="container">
+      <div class="center" style="margin-bottom:56px"><span class="eyebrow">Price Menu</span><h2>Bảng giá dịch vụ</h2>
+        <p class="muted">Giá đã bao gồm chăm sóc cơ bản. Thiết kế phức tạp sẽ được báo giá chính xác khi tư vấn.</p></div>
+      <div class="menu-wrap">
+        <nav class="menu-nav" id="menuNav"></nav>
+        <div id="menuList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="split-img reveal"><img src="assets/img/products/sampler-1.jpg" alt="Bảng mẫu nail tại Just.hi Studio" loading="lazy"></div>
+      <div class="split-text reveal">
+        <span class="eyebrow">Before your visit</span>
+        <h2>Lưu ý trước khi đến studio</h2>
+        <ul class="service-list">
+          <li><span>Đến sớm 5 phút</span><span>để chọn màu thoải mái</span></li>
+          <li><span>Tháo gel cũ</span><span>đặt kèm dịch vụ hoặc tháo trước</span></li>
+          <li><span>Gửi ảnh mẫu</span><span>khi đặt lịch online</span></li>
+          <li><span>Đổi / huỷ lịch</span><span>miễn phí trước 12 giờ</span></li>
+        </ul>
+        <a href="booking.html" class="btn btn-dark"><span data-i18n="btn.book">Đặt lịch</span> <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  $("#featured").innerHTML = FEATURED_SERVICES.map((f) => {
+    const s = findService(f.id);
+    return `<article class="svc-card reveal">
+      <div class="svc-img"><img src="${f.img}" alt="${f.title}" loading="lazy"></div>
+      <div class="svc-body">
+        <h3>${f.title}</h3>
+        <div class="svc-meta"><span>${priceLabel(s)}</span><span>${IC.clock.replace("<svg", '<svg style="width:13px;height:13px;vertical-align:-2px"')} ${s.duration} phút</span></div>
+        <p>${s.desc}</p>
+        <p class="svc-note">Lưu ý: ${f.note}</p>
+        <a class="btn btn-outline" href="booking.html?service=${s.id}">Book Now</a>
+      </div></article>`;
+  }).join("");
+
+  $("#menuNav").innerHTML = SERVICE_GROUPS.map((g, i) => `<a href="#g-${g.id}" class="${i ? "" : "active"}">${g.name}</a>`).join("");
+  $("#menuList").innerHTML = SERVICE_GROUPS.map((g) => `
+    <div class="menu-group" id="g-${g.id}">
+      <div class="menu-group-head"><h3>${g.name}</h3><span>${g.vi}</span></div>
+      ${g.items.map((s) => `
+        <div class="menu-item">
+          <div class="mi-name"><b>${s.name}</b><i>${s.vi}</i><span class="mi-dots"></span></div>
+          <div class="mi-price">${priceLabel(s)}</div>
+          <div class="mi-desc"><span>${s.desc}</span>
+            <span style="display:flex;gap:18px;align-items:center"><span class="dur">${IC.clock} ${s.duration}′</span><a class="mi-book" href="booking.html?service=${s.id}">Book</a></span></div>
+        </div>`).join("")}
+    </div>`).join("") +
+    `<div class="menu-note">* Giá tham khảo cho bản demo. Phụ thu charm/đá cao cấp tuỳ mẫu. Khách quốc tế vui lòng nhắn Instagram @${STORE.igHandle} để được tư vấn bằng English / 日本語.</div>`;
+
+  // highlight active group on scroll
+  const links = $$("#menuNav a");
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  $$(".menu-group").forEach((g) => io.observe(g));
+  refreshReveal();
+});
+</script>
+</body>
+</html>

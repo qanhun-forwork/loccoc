@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản trị (demo) | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="admin">
+<main>
+  <section class="page-hero" style="padding-bottom:28px"><div class="container"><span class="eyebrow">Admin · Demo</span><h1>Quản trị Just.hi</h1>
+    <p>Bản minh hoạ giao diện quản lý lịch hẹn, yêu cầu Custom Nail và đơn hàng. Dữ liệu lấy từ trình duyệt này (localStorage).</p></div></section>
+  <section class="section-sm" style="padding-top:0"><div class="container">
+    <div class="stat-row" id="stats"></div>
+    <div class="tabs" id="tabs"><button data-t="bookings" class="active">Lịch hẹn</button><button data-t="customs">Custom Nail</button><button data-t="orders">Đơn hàng</button><button data-t="messages">Tin nhắn</button></div>
+    <div id="panel"></div>
+    <p style="margin-top:32px"><button class="link-btn" id="reset">Khôi phục dữ liệu demo</button></p>
+  </div></section>
+
+  <div class="modal" id="imgModal"><div class="modal-box" style="width:auto;padding:16px"><img id="imgBig" alt="" style="max-height:78vh"></div></div>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+const BK = { pending: "Chờ xác nhận", confirmed: "Đã xác nhận", completed: "Hoàn thành", cancelled: "Đã huỷ" };
+const CR = { new: "New Request", pending: "Pending Confirmation", confirmed: "Confirmed", progress: "In Progress", completed: "Completed", cancelled: "Cancelled" };
+const OD = { pending: "Chờ thanh toán", paid: "Đã thanh toán", making: "Đang thực hiện", shipping: "Đang giao", completed: "Hoàn thành", cancelled: "Đã huỷ" };
+document.addEventListener("DOMContentLoaded", () => {
+  let tab = "bookings";
+  const sel = (map, val, attr) => `<select ${attr}>${Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === val ? "selected" : ""}>${v}</option>`).join("")}</select>`;
+  const thumbs = (arr) => (arr || []).map((r) => `<img src="${typeof r === "string" ? r : r.src}" alt="" data-big>`).join("");
+  function stats() {
+    const b = DB.get("bookings", []), c = DB.get("customs", []), o = DB.get("orders", []);
+    $("#stats").innerHTML = `<div class="stat"><b>${b.filter((x) => x.status === "pending").length}</b><span>Lịch chờ xác nhận</span></div>
+      <div class="stat"><b>${b.filter((x) => x.status === "confirmed").length}</b><span>Lịch đã xác nhận</span></div>
+      <div class="stat"><b>${c.filter((x) => ["new", "pending"].includes(x.status)).length}</b><span>Custom mới</span></div>
+      <div class="stat"><b>${fmt(o.filter((x) => x.payment === "paid").reduce((s, x) => s + x.total, 0))}</b><span>Doanh thu đã thu</span></div>`;
+  }
+  function render() {
+    stats();
+    $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.t === tab));
+    if (tab === "bookings") {
+      const list = DB.get("bookings", []).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      $("#panel").innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr><th>Mã</th><th>Ngày & giờ</th><th>Khách hàng</th><th>Dịch vụ</th><th>Ảnh tham khảo</th><th>Ghi chú</th><th>Trạng thái</th></tr></thead><tbody>
+        ${list.map((b) => `<tr><td><b>${b.id}</b>${b.customId ? `<br><span class="small muted">${b.customId}</span>` : ""}</td><td>${fmtDate(b.date + "T00:00")}<br><b>${b.time}</b></td>
+          <td>${esc(b.name)}<br><span class="small muted">${esc(b.phone)}${b.email ? "<br>" + esc(b.email) : ""}</span></td>
+          <td>${findService(b.service)?.name || b.service}</td><td>${thumbs(b.refs)}</td><td class="small">${esc(b.designNote || "")} ${esc(b.note || "")}</td>
+          <td>${sel(BK, b.status, `data-bk="${b.id}"`)}</td></tr>`).join("")}</tbody></table></div>`;
+      $$("[data-bk]").forEach((s) => (s.onchange = () => {
+        const l = DB.get("bookings", []); const it = l.find((x) => x.id === s.dataset.bk);
+        if (s.value === "confirmed" && l.some((x) => x !== it && x.date === it.date && x.time === it.time && x.status === "confirmed")) { toast("Trùng khung giờ với một lịch đã xác nhận!"); s.value = it.status; return; }
+        it.status = s.value; DB.set("bookings", l); toast(`${it.id}: ${BK[s.value]}`); stats();
+      }));
+    }
+    if (tab === "customs") {
+      const list = DB.get("customs", []);
+      $("#panel").innerHTML = list.length ? `<div class="table-scroll"><table class="data-table"><thead><tr><th>Mã</th><th>Khách hàng</th><th>Ảnh tham khảo</th><th>Tuỳ chọn</th><th>Ý tưởng</th><th>Lịch hẹn</th><th>Trạng thái</th></tr></thead><tbody>
+        ${list.map((c) => { const b = DB.get("bookings", []).find((x) => x.id === c.bookingId); return `<tr><td><b>${c.id}</b><br><span class="small muted">${fmtDate(c.createdAt)}</span></td>
+          <td>${esc(c.name)}<br><span class="small muted">${esc(c.phone)}${c.ig ? "<br>" + esc(c.ig) : ""}</span></td><td>${thumbs(c.refs)}</td>
+          <td class="small">${cap(c.shape)} · ${cap(c.length)} · ${c.size}<br>${c.colors.join(", ")}<br>${c.qty} bộ · ${esc(c.budget)}</td><td class="small">${esc(c.idea)}</td>
+          <td class="small">${b ? `${b.id}<br>${fmtDate(b.date + "T00:00")} · ${b.time}` : "—"}</td><td>${sel(CR, c.status, `data-cr="${c.id}"`)}</td></tr>`; }).join("")}</tbody></table></div>`
+        : `<p class="muted">Chưa có yêu cầu Custom Nail. Hãy thử gửi một yêu cầu tại <a class="link-btn" href="custom-nail.html">trang Custom Nail</a>.</p>`;
+      $$("[data-cr]").forEach((s) => (s.onchange = () => { const l = DB.get("customs", []); l.find((x) => x.id === s.dataset.cr).status = s.value; DB.set("customs", l); toast("Đã cập nhật trạng thái"); stats(); }));
+    }
+    if (tab === "orders") {
+      const list = DB.get("orders", []).slice().reverse();
+      $("#panel").innerHTML = `<div class="table-scroll"><table class="data-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng</th><th>Thanh toán</th><th>Trạng thái</th></tr></thead><tbody>
+        ${list.map((o) => `<tr><td><b>${o.code}</b><br><span class="small muted">${fmtDate(o.createdAt)}</span></td><td>${esc(o.name)}<br><span class="small muted">${esc(o.phone)}<br>${esc(o.address || "")}</span></td>
+          <td class="small">${o.items.map((i) => `${findProduct(i.id).name} ×${i.qty}${i.size ? ` (${i.size}${i.shape ? ", " + cap(i.shape) : ""})` : ""}${i.customSizes ? `<br><span class="muted">${esc(i.customSizes)}</span>` : ""}`).join("<br>")}</td>
+          <td>${fmt(o.total)}</td><td>${sel({ unpaid: "Chưa thanh toán", paid: "Đã thanh toán" }, o.payment, `data-pay="${o.code}"`)}</td><td>${sel(OD, o.status, `data-od="${o.code}"`)}</td></tr>`).join("")}</tbody></table></div>`;
+      const upd = (attr, key) => $$(`[data-${attr}]`).forEach((s) => (s.onchange = () => { const l = DB.get("orders", []); l.find((x) => x.code === s.dataset[attr])[key] = s.value; DB.set("orders", l); toast("Đã cập nhật đơn hàng"); stats(); }));
+      upd("pay", "payment"); upd("od", "status");
+    }
+    if (tab === "messages") {
+      const list = DB.get("messages", []).slice().reverse();
+      $("#panel").innerHTML = list.length ? `<table class="data-table"><thead><tr><th>Thời gian</th><th>Người gửi</th><th>Chủ đề</th><th>Nội dung</th></tr></thead><tbody>
+        ${list.map((m) => `<tr><td class="small">${new Date(m.at).toLocaleString("vi-VN")}</td><td>${esc(m.name)}<br><span class="small muted">${esc(m.email)}</span></td><td>${esc(m.topic)}</td><td>${esc(m.msg)}</td></tr>`).join("")}</tbody></table>`
+        : `<p class="muted">Chưa có tin nhắn từ form liên hệ.</p>`;
+    }
+    $$("[data-big]").forEach((i) => (i.onclick = () => { $("#imgBig").src = i.src; $("#imgModal").classList.add("open"); }));
+  }
+  $$("#tabs button").forEach((b) => (b.onclick = () => { tab = b.dataset.t; render(); }));
+  $("#imgModal").onclick = () => $("#imgModal").classList.remove("open");
+  $("#reset").onclick = (e) => confirmClick(e.target, "Bấm lần nữa để xoá toàn bộ dữ liệu demo", () => { lsKeys().filter((k) => k.startsWith("jh_")).forEach((k) => STORE_LS.removeItem(k)); location.reload(); });
+  render();
+});
+</script>
+</body>
+</html>

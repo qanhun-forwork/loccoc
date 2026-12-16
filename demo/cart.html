@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giỏ hàng | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cart">
+<main>
+  <section class="page-hero" style="padding-bottom:24px"><div class="container"><span class="eyebrow">Cart</span><h1>Giỏ hàng</h1></div></section>
+  <section class="section-sm" style="padding-top:8px"><div class="container" id="cartRoot"></div></section>
+  <section class="section bg-paper" id="upsell"><div class="container">
+    <div class="section-head"><div><span class="eyebrow">Complete your look</span><h2>Có thể bạn cũng thích</h2></div></div>
+    <div class="p-grid" id="upsellGrid"></div></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  let coupon = DB.get("coupon", "");
+  function render() {
+    const items = Cart.items();
+    if (!items.length) {
+      $("#cartRoot").innerHTML = `<div class="empty"><p style="font:400 26px var(--serif)">Giỏ hàng của bạn đang trống.</p><a class="btn btn-dark" href="nail-tip.html">Khám phá Nail Tip</a></div>`;
+    } else {
+      const t = cartTotals(coupon, "domestic");
+      $("#cartRoot").innerHTML = `<div class="cart-page">
+        <div class="cart-table">${items.map((i) => cartLineHTML(i)).join("")}
+          <a href="nail-tip.html" class="link-arrow" style="margin-top:28px">Tiếp tục mua sắm ${IC.arrow}</a></div>
+        <aside class="totals">
+          <h4>Tóm tắt đơn hàng</h4>
+          <div class="row-between"><span>Tạm tính (${Cart.count()} sản phẩm)</span><span>${fmt(t.subtotal)}</span></div>
+          <form class="coupon" id="couponForm"><input id="couponInput" placeholder="Mã giảm giá" value="${esc(coupon)}"><button class="btn btn-outline">Áp dụng</button></form>
+          ${t.discount ? `<div class="row-between"><span>Giảm giá (${t.coupon})</span><span>− ${fmt(t.discount)}</span></div>` : ""}
+          <div class="row-between"><span>Phí vận chuyển</span><span class="muted small">Tính ở bước thanh toán</span></div>
+          <div class="row-between grand"><span>Tổng tạm tính</span><b>${fmt(t.subtotal - t.discount)}</b></div>
+          <a href="checkout.html" class="btn btn-dark btn-block" style="margin-top:18px">Tiến hành thanh toán</a>
+          <p class="muted small" style="margin-top:14px">Thanh toán trước 100% · Xác nhận đơn qua Instagram @${STORE.igHandle}. Thử mã <b>JUSTHI10</b> cho bản demo.</p>
+        </aside></div>`;
+      bindCartLines($("#cartRoot"), render);
+      $("#couponForm").onsubmit = (e) => {
+        e.preventDefault(); const code = $("#couponInput").value.trim().toUpperCase();
+        if (!code) { coupon = ""; DB.set("coupon", ""); return render(); }
+        if (!COUPONS[code]) return toast("Mã giảm giá không hợp lệ");
+        coupon = code; DB.set("coupon", code); toast(`Đã áp dụng mã ${code} — ${COUPONS[code].label}`); render();
+      };
+    }
+    const inCart = items.map((i) => i.id);
+    $("#upsellGrid").innerHTML = PRODUCTS.filter((p) => !inCart.includes(p.id) && p.status !== "soldout").slice(0, 4).map(productCard).join("");
+    bindWishButtons(); refreshReveal();
+  }
+  render();
+});
+</script>
+</body>
+</html>

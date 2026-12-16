@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journal | Just.hi nail</title>
+  <meta name="description" content="">
+  <link rel="canonical" href="">
+  <meta property="og:title" content=""><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:type" content="article">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="journal">
+<main>
+  <article>
+    <header class="container article-hero" id="head"></header>
+    <div class="container"><div class="article-cover" id="cover"></div></div>
+    <div class="container article-layout">
+      <nav class="toc" id="toc" aria-label="Mục lục"></nav>
+      <div>
+        <div class="prose" id="body"></div>
+        <div class="share" id="share"></div>
+        <div class="cta-box"><div><span class="eyebrow" style="margin-bottom:6px">Just.hi nail</span><h4>Sẵn sàng cho bộ móng mới?</h4></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-outline" href="nail-tip.html">Mua Nail Tip</a><a class="btn btn-dark" href="booking.html">Đặt lịch Studio</a></div></div>
+      </div>
+      <aside class="side-products" id="sideProducts"></aside>
+    </div>
+  </article>
+
+  <section class="section bg-paper" style="margin-top:80px">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Shop the story</span><h2>Sản phẩm liên quan</h2></div></div>
+      <div class="p-grid" id="relProducts"></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Journal</span><h2>Bài viết liên quan</h2></div><a href="journal.html" class="link-arrow">Tất cả bài viết <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="j-grid" id="relArticles"></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const a = ARTICLES.find((x) => x.id === qp("id")) || ARTICLES[0];
+  const cat = BLOG_CATEGORIES.find((c) => c.id === a.cat);
+  // SEO fields (demo): title, meta description, canonical, Open Graph
+  document.title = `${a.title} | Just.hi nail`;
+  $('meta[name="description"]').content = a.excerpt;
+  $('link[rel="canonical"]').href = `https://justhinail.vn/journal/${a.id}`;
+  $('meta[property="og:title"]').content = a.title;
+  $('meta[property="og:description"]').content = a.excerpt;
+  $('meta[property="og:image"]').content = a.img;
+
+  $("#head").innerHTML = `<div class="crumbs"><a href="index.html">Trang chủ</a><span>/</span><a href="journal.html">Journal</a><span>/</span><a href="journal.html?cat=${cat.id}">${cat.name}</a></div>
+    <span class="eyebrow">${cat.name}</span><h1>${a.title}</h1>
+    <div class="article-meta"><span>${fmtDate(a.date)}</span><span>·</span><span>${a.author}</span><span>·</span><span>${Math.max(3, Math.round(a.body.length / 2))} phút đọc</span></div>`;
+  $("#cover").innerHTML = `<img src="${a.img}" alt="${esc(a.title)}">`;
+
+  let hi = 0;
+  const toc = [];
+  $("#body").innerHTML = a.body.map(([t, txt], i) => {
+    if (t === "h2" || t === "h3") { const id = "s" + ++hi; toc.push([t, id, txt]); return `<${t} id="${id}">${txt}</${t}>`; }
+    // chèn ảnh minh hoạ giữa bài
+    const fig = i === 4 && a.related[0] ? `<figure><img src="${findProduct(a.related[0]).images[0]}" alt="${findProduct(a.related[0]).name}"><figcaption>${findProduct(a.related[0]).name} — Just.hi nail</figcaption></figure>` : "";
+    return `<p>${txt}</p>${fig}`;
+  }).join("");
+  $("#toc").innerHTML = `<h5>Mục lục</h5>` + toc.map(([t, id, txt]) => `<a href="#${id}" class="${t}">${txt}</a>`).join("");
+  const links = $$("#toc a");
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-20% 0px -70% 0px" });
+  $$("#body h2, #body h3").forEach((h) => io.observe(h));
+
+  const url = encodeURIComponent(location.href);
+  $("#share").innerHTML = `Chia sẻ <a href="https://www.facebook.com/sharer/sharer.php?u=${url}" target="_blank" rel="noopener" aria-label="Facebook">${IC.fb}</a>
+    <a href="https://www.threads.net/intent/post?text=${url}" target="_blank" rel="noopener" aria-label="Threads">${IC.th}</a>
+    <a href="https://www.pinterest.com/pin/create/button/?url=${url}" target="_blank" rel="noopener" aria-label="Pinterest">${IC.pin}</a>`;
+
+  const rel = a.related.map(findProduct).filter(Boolean);
+  $("#sideProducts").innerHTML = `<h5 class="eyebrow">Trong bài viết</h5>` + rel.slice(0, 2).map(productCard).join("");
+  const more = PRODUCTS.filter((p) => !p.accessory && !a.related.includes(p.id));
+  $("#relProducts").innerHTML = [...rel, ...more].filter((p) => !p.accessory).slice(0, 4).map(productCard).join("");
+  $("#relArticles").innerHTML = ARTICLES.filter((x) => x.id !== a.id).sort((x, y) => (y.cat === a.cat) - (x.cat === a.cat)).slice(0, 3).map((x) => `
+    <a class="j-card" href="article.html?id=${x.id}"><div class="j-img"><img src="${x.img}" alt="" loading="lazy"></div>
+    <span class="j-cat">${BLOG_CATEGORIES.find((c) => c.id === x.cat).name}</span><h3>${x.title}</h3><p>${x.excerpt}</p></a>`).join("");
+  bindWishButtons(); refreshReveal();
+});
+</script>
+</body>
+</html>

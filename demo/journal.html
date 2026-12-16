@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journal — Tin tức, kiến thức & cảm hứng nail | Just.hi nail</title>
+  <meta name="description" content="Xu hướng nail Japanese & Korean, kiến thức chăm sóc móng, hướng dẫn dùng Nail Tip và câu chuyện từ Just.hi Studio.">
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="journal">
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Journal</span>
+      <h1 data-i18n="page.journal">Tin tức, kiến thức & cảm hứng</h1>
+      <p>Nơi Just.hi chia sẻ xu hướng, mẹo chăm sóc và những câu chuyện nhỏ từ studio.</p>
+      <div class="chips" id="cats" style="justify-content:center;margin-top:28px"></div>
+    </div>
+  </section>
+
+  <section class="section-sm" style="padding-top:8px">
+    <div class="container">
+      <div id="featured"></div>
+      <div class="journal-layout">
+        <div>
+          <div class="section-head" style="margin-bottom:28px"><h3 id="listTitle" style="margin:0">Bài viết mới nhất</h3><span class="muted small" id="count"></span></div>
+          <div class="j-grid two" id="list"></div>
+          <div class="pager" id="pager"></div>
+        </div>
+        <aside class="j-side">
+          <section><h5>Tìm kiếm</h5><form class="j-search" id="jSearch"><input type="search" placeholder="Tìm bài viết…" id="jq"><button aria-label="Tìm"></button></form></section>
+          <section><h5>Được quan tâm</h5><div class="popular" id="popular"></div></section>
+          <section><h5>Sản phẩm liên quan</h5><div class="side-products" id="sideProducts"></div></section>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const PER = 4;
+  const st = { cat: qp("cat") || "", q: qp("q") || "", page: 1 };
+  const catName = (id) => (BLOG_CATEGORIES.find((c) => c.id === id) || {}).name;
+  const sorted = [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
+  const feat = sorted.find((a) => a.featured);
+  $("#featured").innerHTML = `<a class="j-featured reveal" href="article.html?id=${feat.id}">
+    <div class="j-img"><img src="${feat.img}" alt=""></div>
+    <div><span class="eyebrow">Bài viết nổi bật · ${catName(feat.cat)}</span><h2>${feat.title}</h2><p class="muted">${feat.excerpt}</p>
+    <span class="link-arrow" style="margin-top:12px">Đọc tiếp ${IC.arrow}</span></div></a>`;
+
+  $("#jSearch button").innerHTML = IC.search;
+  $("#jq").value = st.q;
+  $("#jSearch").onsubmit = (e) => { e.preventDefault(); st.q = $("#jq").value.trim(); st.page = 1; render(); };
+  $("#popular").innerHTML = [...ARTICLES].sort((a, b) => b.views - a.views).slice(0, 4).map((a) => `<a href="article.html?id=${a.id}"><img src="${a.img}" alt=""><span>${a.title}</span></a>`).join("");
+  $("#sideProducts").innerHTML = PRODUCTS.filter((p) => p.featured).slice(0, 2).map(productCard).join("");
+
+  function render() {
+    $("#cats").innerHTML = `<button class="chip ${!st.cat ? "active" : ""}" data-c="">Tất cả</button>` + BLOG_CATEGORIES.map((c) => `<button class="chip ${st.cat === c.id ? "active" : ""}" data-c="${c.id}">${c.name}</button>`).join("");
+    $$("#cats .chip").forEach((b) => (b.onclick = () => { st.cat = b.dataset.c; st.page = 1; render(); }));
+    const n = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    let list = sorted.filter((a) => (!st.cat || a.cat === st.cat) && (!st.q || n(a.title + a.excerpt).includes(n(st.q))));
+    $("#listTitle").textContent = st.q ? `Kết quả cho “${st.q}”` : st.cat ? catName(st.cat) : "Bài viết mới nhất";
+    $("#count").textContent = `${list.length} bài viết`;
+    const pages = Math.max(1, Math.ceil(list.length / PER));
+    $("#list").innerHTML = list.slice((st.page - 1) * PER, st.page * PER).map((a) => `
+      <a class="j-card reveal" href="article.html?id=${a.id}"><div class="j-img"><img src="${a.img}" alt="" loading="lazy"></div>
+      <span class="j-cat">${catName(a.cat)} · ${fmtDate(a.date)}</span><h3>${a.title}</h3><p>${a.excerpt}</p></a>`).join("") || `<p class="muted">Không tìm thấy bài viết phù hợp.</p>`;
+    $("#pager").innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="${i + 1 === st.page ? "active" : ""}" data-p="${i + 1}">${i + 1}</button>`).join("") : "";
+    $$("#pager button").forEach((b) => (b.onclick = () => { st.page = +b.dataset.p; render(); }));
+    refreshReveal();
+  }
+  render(); bindWishButtons();
+});
+</script>
+</body>
+</html>

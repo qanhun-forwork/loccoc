@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tìm kiếm | Just.hi nail</title>
+  <link rel="icon" href="assets/img/brand/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="search">
+<main>
+  <section class="page-hero"><div class="container narrow"><span class="eyebrow">Search</span><h1>Tìm kiếm</h1>
+    <form class="search-bar" id="sf" style="margin-top:20px"><input id="q" type="search" placeholder="Tên sản phẩm, mã sản phẩm, danh mục…"><button class="icon-btn" aria-label="Tìm"></button></form></div></section>
+  <section class="section-sm" style="padding-top:0"><div class="container">
+    <h3 id="pTitle"></h3><div class="p-grid" id="pGrid"></div>
+    <h3 id="aTitle" style="margin-top:56px"></h3><div class="j-grid" id="aGrid"></div>
+  </div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  $("#sf button").innerHTML = IC.search;
+  function run(q) {
+    const r = searchAll(q);
+    $("#pTitle").textContent = q ? `Sản phẩm (${r.products.length})` : "";
+    $("#aTitle").textContent = q ? `Bài viết (${r.articles.length})` : "";
+    $("#pGrid").innerHTML = r.products.map(productCard).join("") || (q ? `<p class="muted">Không có sản phẩm phù hợp với “${esc(q)}”.</p>` : "");
+    $("#aGrid").innerHTML = r.articles.map((a) => `<a class="j-card" href="article.html?id=${a.id}"><div class="j-img"><img src="${a.img}" alt=""></div><h3>${a.title}</h3><p>${a.excerpt}</p></a>`).join("");
+    bindWishButtons(); refreshReveal();
+  }
+  const q0 = qp("q") || ""; $("#q").value = q0; run(q0);
+  $("#sf").onsubmit = (e) => { e.preventDefault(); history.replaceState(null, "", "?q=" + encodeURIComponent($("#q").value)); run($("#q").value); };
+});
+</script>
+</body>
+</html>
